@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/_Oqtane/" />
+  <Project Path="Client\GIBS.Module.Shop.Client.csproj" />
+  <Project Path="Server\GIBS.Module.Shop.Server.csproj" />
+  <Project Path="Shared\GIBS.Module.Shop.Shared.csproj" />
+  <Project Path="Package\GIBS.Module.Shop.Package.csproj" />
+</Solution>

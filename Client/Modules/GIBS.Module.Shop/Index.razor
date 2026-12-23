@@ -1,0 +1,79 @@
+@using GIBS.Module.Shop.Services
+@using GIBS.Module.Shop.Models
+
+@namespace GIBS.Module.Shop
+@inherits ModuleBase
+@inject IShopService ClientShopService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Index> Localizer
+
+@if (_Shops == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add Shop" ResourceKey="Add" />
+    <br />
+    <br />
+    @if (@_Shops.Count != 0)
+    {
+        <Pager Items="@_Shops">
+            <Header>
+                <th style="width: 1px;">&nbsp;</th>
+                <th style="width: 1px;">&nbsp;</th>
+                <th>@Localizer["Name"]</th>
+            </Header>
+            <Row>
+                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.ShopId.ToString())" ResourceKey="Edit"  /></td>
+                <td><ActionDialog Header="Delete Shop" Message="Are You Sure You Wish To Delete This Shop?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete"  Id="@context.ShopId.ToString()" /></td>
+                <td>@context.Name</td>
+            </Row>
+        </Pager>
+    }
+    else
+    {
+        <p>@Localizer["Message.DisplayNone"]</p>
+    }
+}
+
+@code {
+    public override string RenderMode => RenderModes.Static;
+
+    public override List<Resource> Resources => new List<Resource>()
+    {
+        new Stylesheet("_content/GIBS.Module.Shop/Module.css"),
+        new Script("_content/GIBS.Module.Shop/Module.js")
+    };
+
+    List<Shop> _Shops;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _Shops = await ClientShopService.GetShopsAsync(ModuleState.ModuleId);
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading Shop {Error}", ex.Message);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private async Task Delete(Shop Shop)
+    {
+        try
+        {
+            await ClientShopService.DeleteShopAsync(Shop.ShopId, ModuleState.ModuleId);
+            await logger.LogInformation("Shop Deleted {Shop}", Shop);
+            _Shops = await ClientShopService.GetShopsAsync(ModuleState.ModuleId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Deleting Shop {Shop} {Error}", Shop, ex.Message);
+            AddModuleMessage(Localizer["Message.DeleteError"], MessageType.Error);
+        }
+    }
+}
