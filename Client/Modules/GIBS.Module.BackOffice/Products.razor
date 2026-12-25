@@ -1,0 +1,64 @@
+@using GIBS.Module.Shop.Models
+@using GIBS.Module.Shop.Services
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+@inject IProductService ProductService
+@inject IStringLocalizer<Products> Localizer
+
+<ActionLink Action="Index" Security="SecurityAccessLevel.Edit" ResourceKey="Backoffice" Class="btn btn-secondary" />
+<ActionLink Action="Add" Security="SecurityAccessLevel.Edit" ResourceKey="Add" />
+
+@if (_loading)
+{
+    <p>@Localizer["Message.Loading"]</p>
+}
+else if (_products != null && _products.Count == 0)
+{
+    <p>@Localizer["Message.Empty"]</p>
+}
+else if (_products != null)
+{
+    <Pager Items="@_products">
+        <Header>
+            <th></th>
+            <th>@Localizer["Name"]</th>
+            <th>@Localizer["Sku"]</th>
+            <th>@Localizer["Price"]</th>
+            <th>@Localizer["Active"]</th>
+            <th>@Localizer["SortOrder"]</th>
+        </Header>
+        <Row>
+            <td><ActionLink Action="Edit" Parameters="@($"id={context.ProductId}")" Security="SecurityAccessLevel.Edit" ResourceKey="Edit" /></td>
+            <td>@context.Name</td>
+            <td>@context.Sku</td>
+            <td>@context.Price.ToString("N2")</td>
+            <td>@(context.IsActive ? Localizer["Yes"] : Localizer["No"])</td>
+            <td>@context.SortOrder</td>
+        </Row>
+    </Pager>
+}
+
+@code {
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Edit;
+    public override string Title => "Products";
+    private List<Product> _products;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _products = (await ProductService.GetProductsAsync(ModuleState.ModuleId))
+                .OrderBy(item => item.SortOrder).ThenBy(item => item.Name).ToList();
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading Products {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

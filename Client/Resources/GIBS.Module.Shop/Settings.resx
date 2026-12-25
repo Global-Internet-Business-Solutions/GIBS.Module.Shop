@@ -117,10 +117,10 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="SettingName.Text" xml:space="preserve">
-    <value>Name: </value>
-  </data>
-  <data name="SettingName.HelpText" xml:space="preserve">
-    <value>Enter a value</value>
-  </data>
+  <data name="Shop Settings" xml:space="preserve"><value>Shop settings</value></data>
+  <data name="BackOfficeModule.Text" xml:space="preserve"><value>BackOffice module</value></data>
+  <data name="BackOfficeModule.Select" xml:space="preserve"><value>-- Select a BackOffice module --</value></data>
+  <data name="Message.InvalidSelection" xml:space="preserve"><value>Select a valid BackOffice module.</value></data>
+  <data name="Message.LoadError" xml:space="preserve"><value>Unable to load Shop settings.</value></data>
+  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save Shop settings. Linking requires edit permission on both modules.</value></data>
 </root>

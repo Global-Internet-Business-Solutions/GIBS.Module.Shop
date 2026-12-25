@@ -1,0 +1,61 @@
+@using GIBS.Module.Shop.Services
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+@inject IOrderService OrderService
+@inject IStringLocalizer<Orders> Localizer
+
+<ActionLink Action="Index" Security="SecurityAccessLevel.Edit" ResourceKey="Backoffice" Class="btn btn-secondary" />
+
+@if (_loading)
+{
+    <p>@Localizer["Message.Loading"]</p>
+}
+else if (_orders != null && _orders.Count == 0)
+{
+    <p>@Localizer["Message.Empty"]</p>
+}
+else if (_orders != null)
+{
+    <Pager Items="@_orders">
+        <Header>
+            <th></th>
+            <th>@Localizer["OrderNumber"]</th>
+            <th>@Localizer["Customer"]</th>
+            <th>@Localizer["Total"]</th>
+            <th>@Localizer["Status"]</th>
+            <th>@Localizer["CreatedOn"]</th>
+        </Header>
+        <Row>
+            <td><ActionLink Action="OrderDetails" Parameters="@($"id={context.OrderId}")" Security="SecurityAccessLevel.Edit" ResourceKey="Details" /></td>
+            <td>@context.OrderNumber</td>
+            <td>@context.CustomerEmail</td>
+            <td>@context.TotalAmount.ToString("N2")</td>
+            <td>@Localizer[$"Status.{context.Status}"]</td>
+            <td>@context.CreatedOn.ToString("g")</td>
+        </Row>
+    </Pager>
+}
+
+@code {
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Edit;
+    public override string Title => "Orders";
+    private List<GIBS.Module.Shop.Models.Order> _orders;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _orders = await OrderService.GetOrdersAsync(ModuleState.ModuleId);
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading Orders {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

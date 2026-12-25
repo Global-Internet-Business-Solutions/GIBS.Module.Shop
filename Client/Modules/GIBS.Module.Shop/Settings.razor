@@ -1,48 +1,89 @@
+@using GIBS.Module.Shop.Models
+@using GIBS.Module.Shop.Services
 @namespace GIBS.Module.Shop
 @inherits ModuleBase
 @implements Oqtane.Interfaces.ISettingsControl
+@inject IProductService ProductService
 @inject ISettingService SettingService
+@inject IModuleService ModuleService
 @inject IStringLocalizer<Settings> Localizer
 
 <div class="container">
     <div class="row mb-1 align-items-center">
-        <Oqtane.Modules.Controls.Label Class="col-sm-3" For="value" HelpText="Enter a value" ResourceKey="SettingName" ResourceType="@resourceType">Name: </Oqtane.Modules.Controls.Label>
-            <div class="col-sm-9">
-                <input id="value" type="text" class="form-control" @bind="@_value" />
-            </div>
+        <label class="col-sm-3" for="backoffice-module">@Localizer["BackOfficeModule.Text"]</label>
+        <div class="col-sm-9">
+            <select id="backoffice-module" class="form-select" @bind="_backOfficeModuleId" @bind:after="SelectionChanged" disabled="@(!_loaded)">
+                <option value="">@Localizer["BackOfficeModule.Select"]</option>
+                @foreach (var module in _backOffices)
+                {
+                    <option value="@module.ModuleId">@module.ModuleId - @(string.IsNullOrWhiteSpace(module.Title) ? module.ModuleDefinitionName : module.Title)</option>
+                }
+            </select>
+        </div>
     </div>
 </div>
 
 @code {
-    private string resourceType = "GIBS.Module.Shop.Settings, GIBS.Module.Shop.Client.Oqtane"; // for localization
     public override string Title => "Shop Settings";
-
-    string _value;
+    private List<Module> _backOffices = new();
+    private int? _backOfficeModuleId;
+    private bool _loaded;
+    private bool _invalidSelection;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            Dictionary<string, string> settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
-            _value = SettingService.GetSetting(settings, "SettingName", "");
+            _backOffices = (await ModuleService.GetModulesAsync(PageState.Site.SiteId))
+                .Where(module => module.ModuleDefinitionName == ShopModuleSettings.BackOfficeDefinition && !module.IsDeleted)
+                .GroupBy(module => module.ModuleId).Select(group => group.First())
+                .OrderBy(module => module.ModuleId).ToList();
+            var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+            var value = SettingService.GetSetting(settings, ShopModuleSettings.BackOfficeModuleId, string.Empty);
+            if (!string.IsNullOrEmpty(value))
+            {
+                if (!int.TryParse(value, out var moduleId) || !_backOffices.Any(module => module.ModuleId == moduleId))
+                {
+                    _invalidSelection = true;
+                    AddModuleMessage(Localizer["Message.InvalidSelection"], MessageType.Warning);
+                }
+                else
+                {
+                    _backOfficeModuleId = moduleId;
+                }
+            }
+            _loaded = true;
         }
         catch (Exception ex)
         {
-            AddModuleMessage(ex.Message, MessageType.Error);
+            await logger.LogError(ex, "Error Loading Shop Settings {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
         }
     }
 
+    private void SelectionChanged() => _invalidSelection = false;
+
     public async Task UpdateSettings()
     {
+        if (!_loaded || _invalidSelection || (_backOfficeModuleId.HasValue && !_backOffices.Any(module => module.ModuleId == _backOfficeModuleId.Value)))
+        {
+            AddModuleMessage(Localizer["Message.InvalidSelection"], MessageType.Warning);
+            return;
+        }
         try
         {
+            if (_backOfficeModuleId.HasValue)
+            {
+                await ProductService.ApproveCatalogAsync(ModuleState.ModuleId, _backOfficeModuleId.Value);
+            }
             var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
-            settings = SettingService.SetSetting(settings, "SettingName", _value);
+            settings = SettingService.SetSetting(settings, ShopModuleSettings.BackOfficeModuleId, _backOfficeModuleId?.ToString() ?? string.Empty);
             await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
         }
         catch (Exception ex)
         {
-            AddModuleMessage(ex.Message, MessageType.Error);
+            await logger.LogError(ex, "Error Saving Shop Settings {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
         }
     }
 }

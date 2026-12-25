@@ -1,0 +1,138 @@
+@using Oqtane.Modules.Controls
+@using GIBS.Module.Shop.Services
+@using GIBS.Module.Shop.Models
+
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+@inject IProductService ProductService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Edit> Localizer
+
+@if (_product != null)
+{
+    <form @ref="form" class="@(validated ? " was-validated" : "needs-validation" )" novalidate>
+        <div class="container">
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="name">@Localizer["Name.Text"]</label>
+                <div class="col-sm-9"><input id="name" class="form-control" @bind="_product.Name" maxlength="200" required /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="sku">@Localizer["Sku"]</label>
+                <div class="col-sm-9"><input id="sku" class="form-control" @bind="_product.Sku" maxlength="50" /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="shortdescription">@Localizer["ShortDescription"]</label>
+                <div class="col-sm-9"><textarea id="shortdescription" class="form-control" @bind="_product.ShortDescription" maxlength="500"></textarea></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="description">@Localizer["Description"]</label>
+                <div class="col-sm-9"><RichTextEditor id="description" Content="@_product.Description" @ref="_descriptionEditor" /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="price">@Localizer["Price"]</label>
+                <div class="col-sm-9"><input id="price" type="number" class="form-control" @bind="_product.Price" min="0" max="9999999999999999.99" step="0.01" required /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="image">@Localizer["ImageUrl"]</label>
+                <div class="col-sm-9"><input id="image" class="form-control" @bind="_product.ImageUrl" maxlength="500" /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="sortorder">@Localizer["SortOrder"]</label>
+                <div class="col-sm-9"><input id="sortorder" type="number" class="form-control" @bind="_product.SortOrder" /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="active">@Localizer["IsActive"]</label>
+                <div class="col-sm-9"><input id="active" type="checkbox" class="form-check-input" @bind="_product.IsActive" /></div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-success" @onclick="Save">@Localizer["Save"]</button>
+        <ActionLink Action="Products" Security="SecurityAccessLevel.Edit" Class="btn btn-secondary" Text="@Localizer["Cancel"]" />
+        <br /><br />
+        @if (PageState.Action == "Edit")
+        {
+            <AuditInfo CreatedBy="@_product.CreatedBy" CreatedOn="@_product.CreatedOn" ModifiedBy="@_product.ModifiedBy" ModifiedOn="@_product.ModifiedOn" />
+        }
+    </form>
+}
+
+@code {
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Edit;
+
+    public override string Actions => "Add,Edit";
+
+    public override string Title => "Manage Product";
+
+    public override List<Resource> Resources => new List<Resource>()
+    {
+        new Stylesheet("_content/GIBS.Module.Shop/Module.css")
+    };
+
+    private ElementReference form;
+    private bool validated = false;
+    private RichTextEditor _descriptionEditor;
+
+    private int _id;
+    private Product _product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (PageState.Action == "Edit")
+            {
+                _id = Int32.Parse(PageState.QueryString["id"]);
+                _product = await ProductService.GetProductAsync(_id, ModuleState.ModuleId)
+                    ?? throw new InvalidOperationException("Product could not be loaded.");
+            }
+            else
+            {
+                _product = new Product { ModuleId = ModuleState.ModuleId };
+            }
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading Product {ProductId} {Error}", _id, ex.Message);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private async Task Save()
+    {
+        try
+        {
+            _product.Description = await _descriptionEditor.GetHtml();
+            validated = true;
+            var interop = new Oqtane.UI.Interop(JSRuntime);
+            if (!await interop.FormValid(form))
+            {
+                AddModuleMessage(Localizer["Message.SaveValidation"], MessageType.Warning);
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(_product.Name))
+            {
+                AddModuleMessage(Localizer["Message.InvalidName"], MessageType.Warning);
+                return;
+            }
+            if (_product.Price < 0 || _product.Price > 9999999999999999.99m || decimal.Round(_product.Price, 2) != _product.Price)
+            {
+                AddModuleMessage(Localizer["Message.InvalidPrice"], MessageType.Warning);
+                return;
+            }
+
+            var saved = PageState.Action == "Add"
+                ? await ProductService.AddProductAsync(_product)
+                : await ProductService.UpdateProductAsync(_product);
+            if (saved == null)
+            {
+                throw new InvalidOperationException("Product could not be saved.");
+            }
+            await logger.LogInformation("Product Saved {ProductId}", saved.ProductId);
+            NavigationManager.NavigateTo(EditUrl("Products"));
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Saving Product {Error}", ex.Message);
+            AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
+        }
+    }
+}

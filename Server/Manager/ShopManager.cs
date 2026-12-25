@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -15,12 +15,12 @@ namespace GIBS.Module.Shop.Manager
 {
     public class ShopManager : MigratableModuleBase, IInstallable, IPortable, ISearchable
     {
-        private readonly IShopRepository _ShopRepository;
+        private readonly IProductRepository _productRepository;
         private readonly IDBContextDependencies _DBContextDependencies;
 
-        public ShopManager(IShopRepository ShopRepository, IDBContextDependencies DBContextDependencies)
+        public ShopManager(IProductRepository productRepository, IDBContextDependencies DBContextDependencies)
         {
-            _ShopRepository = ShopRepository;
+            _productRepository = productRepository;
             _DBContextDependencies = DBContextDependencies;
         }
 
@@ -37,26 +37,37 @@ namespace GIBS.Module.Shop.Manager
         public string ExportModule(Oqtane.Models.Module module)
         {
             string content = "";
-            List<Models.Shop> Shops = _ShopRepository.GetShops(module.ModuleId).ToList();
-            if (Shops != null)
+            List<Models.Product> Products = _productRepository.GetProducts(module.ModuleId).ToList();
+            if (Products != null)
             {
-                content = JsonSerializer.Serialize(Shops);
+                content = JsonSerializer.Serialize(Products);
             }
             return content;
         }
 
         public void ImportModule(Oqtane.Models.Module module, string content, string version)
         {
-            List<Models.Shop> Shops = null;
+            List<Models.Product> Products = null;
             if (!string.IsNullOrEmpty(content))
             {
-                Shops = JsonSerializer.Deserialize<List<Models.Shop>>(content);
+                Products = JsonSerializer.Deserialize<List<Models.Product>>(content);
             }
-            if (Shops != null)
+            if (Products != null)
             {
-                foreach(var Shop in Shops)
+                foreach(var Product in Products)
                 {
-                    _ShopRepository.AddShop(new Models.Shop { ModuleId = module.ModuleId, Name = Shop.Name });
+                    _productRepository.AddProduct(new Models.Product
+                    {
+                        ModuleId = module.ModuleId,
+                        Sku = Product.Sku,
+                        Name = Product.Name,
+                        ShortDescription = Product.ShortDescription,
+                        Description = Product.Description,
+                        Price = Product.Price,
+                        ImageUrl = Product.ImageUrl,
+                        IsActive = Product.IsActive,
+                        SortOrder = Product.SortOrder
+                    });
                 }
             }
         }
@@ -65,18 +76,18 @@ namespace GIBS.Module.Shop.Manager
         {
            var searchContentList = new List<SearchContent>();
 
-           foreach (var Shop in _ShopRepository.GetShops(pageModule.ModuleId))
+           foreach (var Product in _productRepository.GetProducts(pageModule.ModuleId))
            {
-               if (Shop.ModifiedOn >= lastIndexedOn)
+               if (Product.ModifiedOn >= lastIndexedOn)
                {
                    searchContentList.Add(new SearchContent
                    {
-                       EntityName = "GIBSShop",
-                       EntityId = Shop.ShopId.ToString(),
-                       Title = Shop.Name,
-                       Body = Shop.Name,
-                       ContentModifiedBy = Shop.ModifiedBy,
-                       ContentModifiedOn = Shop.ModifiedOn
+                       EntityName = "GIBSShop_Product",
+                       EntityId = Product.ProductId.ToString(),
+                       Title = Product.Name,
+                       Body = Product.Name,
+                       ContentModifiedBy = Product.ModifiedBy,
+                       ContentModifiedOn = Product.ModifiedOn
                    });
                }
            }

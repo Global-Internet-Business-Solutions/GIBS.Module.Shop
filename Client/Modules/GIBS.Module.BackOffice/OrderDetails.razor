@@ -1,0 +1,111 @@
+@using GIBS.Module.Shop.Models
+@using GIBS.Module.Shop.Services
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+@inject IOrderService OrderService
+@inject IStringLocalizer<OrderDetails> Localizer
+
+<ActionLink Action="Orders" Security="SecurityAccessLevel.Edit" ResourceKey="Orders" Class="btn btn-secondary" />
+
+@if (_order != null && _items != null)
+{
+    <div class="container mt-3">
+        <dl class="row">
+            <dt class="col-sm-3">@Localizer["OrderNumber"]</dt><dd class="col-sm-9">@_order.OrderNumber</dd>
+            <dt class="col-sm-3">@Localizer["CustomerName"]</dt><dd class="col-sm-9">@_order.CustomerName</dd>
+            <dt class="col-sm-3">@Localizer["CustomerEmail"]</dt><dd class="col-sm-9">@_order.CustomerEmail</dd>
+            <dt class="col-sm-3">@Localizer["ShippingAddress"]</dt><dd class="col-sm-9" style="white-space: pre-wrap">@_order.ShippingAddress</dd>
+            <dt class="col-sm-3">@Localizer["SubTotal"]</dt><dd class="col-sm-9">@_order.SubTotal.ToString("N2")</dd>
+            <dt class="col-sm-3">@Localizer["Tax"]</dt><dd class="col-sm-9">@_order.TaxAmount.ToString("N2")</dd>
+            <dt class="col-sm-3">@Localizer["Shipping"]</dt><dd class="col-sm-9">@_order.ShippingAmount.ToString("N2")</dd>
+            <dt class="col-sm-3">@Localizer["Total"]</dt><dd class="col-sm-9">@_order.TotalAmount.ToString("N2")</dd>
+            <dt class="col-sm-3">@Localizer["PaymentReference"]</dt><dd class="col-sm-9">@_order.PaymentReference</dd>
+        </dl>
+        <p class="alert alert-warning">@Localizer["Message.ManualStatus"]</p>
+        <div class="row mb-3 align-items-center">
+            <label class="col-sm-3" for="order-status">@Localizer["Status"]</label>
+            <div class="col-sm-9">
+                <select id="order-status" class="form-select" @bind="_status">
+                    @if (_status != OrderStatuses.Pending && _status != OrderStatuses.Paid && _status != OrderStatuses.Fulfilled && _status != OrderStatuses.Cancelled)
+                    {
+                        <option value="@_status" disabled>@Localizer["Message.UnknownStatus"]</option>
+                    }
+                    <option value="@OrderStatuses.Pending">@Localizer["Status.Pending"]</option>
+                    <option value="@OrderStatuses.Paid">@Localizer["Status.Paid"]</option>
+                    <option value="@OrderStatuses.Fulfilled">@Localizer["Status.Fulfilled"]</option>
+                    <option value="@OrderStatuses.Cancelled">@Localizer["Status.Cancelled"]</option>
+                </select>
+            </div>
+        </div>
+        <button type="button" class="btn btn-primary" @onclick="SaveStatus" disabled="@_saving">@Localizer["SaveStatus"]</button>
+        <h3 class="mt-3">@Localizer["Items"]</h3>
+        @if (_items.Count == 0)
+        {
+            <p>@Localizer["Message.NoItems"]</p>
+        }
+        else
+        {
+            <Pager Items="@_items">
+                <Header><th>@Localizer["ProductName"]</th><th>@Localizer["UnitPrice"]</th><th>@Localizer["Quantity"]</th><th>@Localizer["LineTotal"]</th></Header>
+                <Row><td>@context.ProductName</td><td>@context.UnitPrice.ToString("N2")</td><td>@context.Quantity</td><td>@context.LineTotal.ToString("N2")</td></Row>
+            </Pager>
+        }
+    </div>
+}
+
+@code {
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Edit;
+    public override string Title => "Order Details";
+    private GIBS.Module.Shop.Models.Order _order;
+    private List<OrderItem> _items;
+    private string _status;
+    private bool _saving;
+    private int _orderId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (!PageState.QueryString.TryGetValue("id", out var id) || !int.TryParse(id, out _orderId) || _orderId <= 0)
+            {
+                throw new ArgumentException("Invalid order ID.");
+            }
+            _order = await OrderService.GetOrderAsync(_orderId, ModuleState.ModuleId)
+                ?? throw new InvalidOperationException("Order could not be loaded.");
+            _items = await OrderService.GetOrderItemsAsync(_orderId, ModuleState.ModuleId)
+                ?? throw new InvalidOperationException("Order items could not be loaded.");
+            _status = _order.Status;
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading Order {OrderId} {ModuleId}", _orderId, ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private async Task SaveStatus()
+    {
+        if (_status != OrderStatuses.Pending && _status != OrderStatuses.Paid &&
+            _status != OrderStatuses.Fulfilled && _status != OrderStatuses.Cancelled)
+        {
+            AddModuleMessage(Localizer["Message.InvalidStatus"], MessageType.Warning);
+            return;
+        }
+        _saving = true;
+        try
+        {
+            _order = await OrderService.UpdateOrderStatusAsync(_orderId, ModuleState.ModuleId, _status)
+                ?? throw new InvalidOperationException("Order status could not be updated.");
+            AddModuleMessage(Localizer["Message.Saved"], MessageType.Success);
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Updating Order Status {OrderId} {ModuleId}", _orderId, ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

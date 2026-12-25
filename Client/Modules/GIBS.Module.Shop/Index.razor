@@ -1,79 +1,280 @@
+@using System.Text.Json
 @using GIBS.Module.Shop.Services
 @using GIBS.Module.Shop.Models
 
 @namespace GIBS.Module.Shop
 @inherits ModuleBase
-@inject IShopService ClientShopService
-@inject NavigationManager NavigationManager
+@inject IProductService ProductService
 @inject IStringLocalizer<Index> Localizer
 
-@if (_Shops == null)
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-light" href="@CartUrl" aria-label="@Localizer["Cart.Text"]">
+        <i class="@Icons.Cart" aria-hidden="true"></i> @Localizer["Cart.Text"] (<span aria-live="polite">@(_cartReady ? CartCount.ToString() : "...")</span>)
+    </a>
+</div>
+
+@if (_loading)
 {
-    <p><em>Loading...</em></p>
+    <p>@Localizer["Message.Loading"]</p>
 }
-else
+else if (_products != null)
 {
-    <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add Shop" ResourceKey="Add" />
-    <br />
-    <br />
-    @if (@_Shops.Count != 0)
+    @if (IsCart)
     {
-        <Pager Items="@_Shops">
-            <Header>
-                <th style="width: 1px;">&nbsp;</th>
-                <th style="width: 1px;">&nbsp;</th>
-                <th>@Localizer["Name"]</th>
-            </Header>
-            <Row>
-                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.ShopId.ToString())" ResourceKey="Edit"  /></td>
-                <td><ActionDialog Header="Delete Shop" Message="Are You Sure You Wish To Delete This Shop?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete"  Id="@context.ShopId.ToString()" /></td>
-                <td>@context.Name</td>
-            </Row>
-        </Pager>
+        <h2>@Localizer["Cart.Text"]</h2>
+        <a href="@ShopUrl">@Localizer["BackToShop.Text"]</a>
+        @if (_cartReady && _cart.Count == 0)
+        {
+            <p class="mt-3">@Localizer["Cart.Empty"]</p>
+        }
+        else if (_cartReady)
+        {
+            <ul class="list-group mt-3">
+                @foreach (var entry in _cart)
+                {
+                    var product = _products.FirstOrDefault(item => item.ProductId == entry.Key);
+                    <li @key="entry.Key" class="list-group-item d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                        <span>
+                            @if (product != null)
+                            {
+                                <a href="@ProductUrl(product.ProductId)">@product.Name</a>
+                                <span> - @product.Price.ToString("N2")</span>
+                            }
+                            else
+                            {
+                                <span>@Localizer["Cart.Unavailable"] (@entry.Key)</span>
+                            }
+                        </span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <label for="@($"cart-quantity-{ModuleState.PageModuleId}-{entry.Key}")">@Localizer["Quantity.Text"]</label>
+                            <input id="@($"cart-quantity-{ModuleState.PageModuleId}-{entry.Key}")" class="form-control" style="width: 6rem" type="number" min="1" max="2147483647" step="1" required disabled="@_saving" aria-label="@Localizer["Cart.QuantityFor", product?.Name ?? entry.Key.ToString()]" @bind="_cartQuantities[entry.Key]" @bind:event="oninput" />
+                            <button type="button" class="btn btn-outline-primary btn-sm" disabled="@_saving" @onclick="() => UpdateCartQuantity(entry.Key)">@Localizer["Cart.Update"]</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" disabled="@_saving" @onclick="() => RemoveFromCart(entry.Key)">@Localizer["Cart.Remove"]</button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    }
+    else if (HasProductSelection)
+    {
+        var product = SelectedProduct;
+        <a href="@ShopUrl">@Localizer["BackToShop.Text"]</a>
+        @if (product == null)
+        {
+            <p class="mt-3">@Localizer["Product.Unavailable"]</p>
+        }
+        else
+        {
+            <div class="row mt-3">
+                @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                {
+                    <div class="col-md-5"><img class="img-fluid" src="@product.ImageUrl" alt="@product.Name" /></div>
+                }
+                <div class="col-md-7">
+                    <h2>@product.Name</h2>
+                    @if (!string.IsNullOrWhiteSpace(product.Description))
+                    {
+                        @((MarkupString)product.Description)
+                    }
+                    else if (!string.IsNullOrWhiteSpace(product.ShortDescription))
+                    {
+                        <p>@product.ShortDescription</p>
+                    }
+                    <p class="fw-bold">@product.Price.ToString("N2")</p>
+                    @QuantityControls(product)
+                </div>
+            </div>
+        }
+    }
+    else if (_products.Count == 0)
+    {
+        <p>@Localizer["Message.DisplayNone"]</p>
     }
     else
     {
-        <p>@Localizer["Message.DisplayNone"]</p>
+        <Pager Format="Grid" Items="@_products" PageSize="9" Toolbar="Both" Class="container-fluid px-0" RowClass="row g-3" ColumnClass="col-lg-4 col-md-6">
+            <Row>
+                <div class="card h-100">
+                    @if (!string.IsNullOrWhiteSpace(context.ImageUrl))
+                    {
+                        <a href="@ProductUrl(context.ProductId)"><img class="card-img-top" src="@context.ImageUrl" alt="@context.Name" /></a>
+                    }
+                    <div class="card-body">
+                        <h2 class="card-title h5"><a href="@ProductUrl(context.ProductId)">@context.Name</a></h2>
+                        @if (!string.IsNullOrWhiteSpace(context.ShortDescription))
+                        {
+                            <p class="card-text">@context.ShortDescription</p>
+                        }
+                        <p class="card-text fw-bold">@context.Price.ToString("N2")</p>
+                        @QuantityControls(context)
+                    </div>
+                </div>
+            </Row>
+        </Pager>
     }
 }
 
 @code {
-    public override string RenderMode => RenderModes.Static;
-
     public override List<Resource> Resources => new List<Resource>()
     {
-        new Stylesheet("_content/GIBS.Module.Shop/Module.css"),
-        new Script("_content/GIBS.Module.Shop/Module.js")
+        new Stylesheet("_content/GIBS.Module.Shop/Module.css")
     };
 
-    List<Shop> _Shops;
+    private List<CatalogProduct> _products;
+    private readonly Dictionary<int, string> _quantities = new();
+    private readonly Dictionary<int, string> _cartQuantities = new();
+    private Dictionary<int, int> _cart = new();
+    private bool _loading = true;
+    private bool _cartReady;
+    private bool _saving;
+    private string ProductKey => $"shop{ModuleState.ModuleId}product";
+    private string CartKey => $"shop{ModuleState.ModuleId}cart";
+    private string StorageKey => $"GIBS.Shop.Cart.{PageState.Site.SiteId}.{ModuleState.ModuleId}";
+    private string ShopUrl => NavigateUrl(PageState.Page.Path);
+    private string CartUrl => NavigateUrl(PageState.Page.Path, $"{CartKey}=1");
+    private string ProductUrl(int id) => NavigateUrl(PageState.Page.Path, $"{ProductKey}={id}");
+    private bool IsCart => PageState.QueryString != null && PageState.QueryString.ContainsKey(CartKey);
+    private bool HasProductSelection => PageState.QueryString != null && PageState.QueryString.ContainsKey(ProductKey);
+    private CatalogProduct SelectedProduct => int.TryParse(PageState.QueryString[ProductKey], out var id)
+        ? _products.FirstOrDefault(product => product.ProductId == id) : null;
+    private long CartCount => _cart.Values.Sum(quantity => (long)quantity);
+
+    private RenderFragment QuantityControls(CatalogProduct product) => @<div class="d-flex align-items-end gap-2 flex-wrap">
+        <div>
+            <label for="@($"shop-quantity-{ModuleState.PageModuleId}-{product.ProductId}")" class="form-label">@Localizer["Quantity.Text"]</label>
+            <input id="@($"shop-quantity-{ModuleState.PageModuleId}-{product.ProductId}")" class="form-control" type="number" min="1" max="2147483647" step="1" required @bind="_quantities[product.ProductId]" @bind:event="oninput" />
+        </div>
+        <button type="button" class="btn btn-primary" disabled="@(!_cartReady || _saving)" @onclick="() => AddToCart(product)">@Localizer["AddToCart.Text"]</button>
+    </div>;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            _Shops = await ClientShopService.GetShopsAsync(ModuleState.ModuleId);
+            _products = (await ProductService.GetCatalogAsync(ModuleState.ModuleId))
+                .OrderBy(product => product.SortOrder).ThenBy(product => product.Name).ToList();
+            foreach (var product in _products)
+            {
+                _quantities[product.ProductId] = "1";
+            }
         }
         catch (Exception ex)
         {
-            await logger.LogError(ex, "Error Loading Shop {Error}", ex.Message);
+            await logger.LogError(ex, "Error Loading Products {ModuleId}", ModuleState.ModuleId);
             AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+        finally
+        {
+            _loading = false;
         }
     }
 
-    private async Task Delete(Shop Shop)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender)
+        {
+            try
+            {
+                var json = await JSRuntime.InvokeAsync<string>("localStorage.getItem", StorageKey);
+                if (json != null)
+                {
+                    _cart = JsonSerializer.Deserialize<Dictionary<int, int>>(json)
+                        ?? throw new InvalidOperationException("Invalid cart data.");
+                    if (_cart.Any(item => item.Key <= 0 || item.Value <= 0))
+                    {
+                        throw new InvalidOperationException("Invalid cart data.");
+                    }
+                }
+                foreach (var item in _cart)
+                {
+                    _cartQuantities[item.Key] = item.Value.ToString();
+                }
+                _cartReady = true;
+            }
+            catch (Exception ex)
+            {
+                await logger.LogError(ex, "Error Loading Cart {ModuleId}", ModuleState.ModuleId);
+                AddModuleMessage(Localizer["Cart.LoadError"], MessageType.Error);
+            }
+            StateHasChanged();
+        }
+    }
+
+    private async Task AddToCart(CatalogProduct product)
+    {
+        if (!_cartReady || _saving)
+        {
+            return;
+        }
+        if (!int.TryParse(_quantities[product.ProductId], out var quantity) || quantity <= 0 ||
+            (_cart.TryGetValue(product.ProductId, out var current) && quantity > int.MaxValue - current))
+        {
+            AddModuleMessage(Localizer["Cart.InvalidQuantity"], MessageType.Warning);
+            return;
+        }
+        var updated = new Dictionary<int, int>(_cart);
+        updated.TryGetValue(product.ProductId, out var existing);
+        updated[product.ProductId] = existing + quantity;
+        if (await SaveCart(updated))
+        {
+            _cartQuantities[product.ProductId] = updated[product.ProductId].ToString();
+            AddModuleMessage(Localizer["Cart.Added"], MessageType.Success);
+        }
+    }
+
+    private async Task UpdateCartQuantity(int productId)
+    {
+        if (!_cartReady || _saving || !_cart.ContainsKey(productId))
+        {
+            return;
+        }
+        if (!int.TryParse(_cartQuantities[productId], out var quantity) || quantity <= 0)
+        {
+            AddModuleMessage(Localizer["Cart.InvalidQuantity"], MessageType.Warning);
+            return;
+        }
+        var updated = new Dictionary<int, int>(_cart) { [productId] = quantity };
+        if (await SaveCart(updated))
+        {
+            _cartQuantities[productId] = quantity.ToString();
+            AddModuleMessage(Localizer["Cart.Updated"], MessageType.Success);
+        }
+    }
+
+    private async Task RemoveFromCart(int productId)
+    {
+        if (!_cartReady || _saving)
+        {
+            return;
+        }
+        var updated = new Dictionary<int, int>(_cart);
+        updated.Remove(productId);
+        if (await SaveCart(updated))
+        {
+            _cartQuantities.Remove(productId);
+        }
+    }
+
+    private async Task<bool> SaveCart(Dictionary<int, int> updated)
+    {
+        _saving = true;
         try
         {
-            await ClientShopService.DeleteShopAsync(Shop.ShopId, ModuleState.ModuleId);
-            await logger.LogInformation("Shop Deleted {Shop}", Shop);
-            _Shops = await ClientShopService.GetShopsAsync(ModuleState.ModuleId);
-            StateHasChanged();
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", StorageKey, JsonSerializer.Serialize(updated));
+            _cart = updated;
+            return true;
         }
         catch (Exception ex)
         {
-            await logger.LogError(ex, "Error Deleting Shop {Shop} {Error}", Shop, ex.Message);
-            AddModuleMessage(Localizer["Message.DeleteError"], MessageType.Error);
+            await logger.LogError(ex, "Error Saving Cart {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Cart.SaveError"], MessageType.Error);
+            return false;
+        }
+        finally
+        {
+            _saving = false;
         }
     }
 }

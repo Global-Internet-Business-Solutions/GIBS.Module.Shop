@@ -123,6 +123,9 @@
   <data name="Add.Text" xml:space="preserve">
     <value>Add Shop</value>
   </data>
+  <data name="Backoffice.Action" xml:space="preserve">
+    <value>Backoffice</value>
+  </data>
   <data name="Edit.Text" xml:space="preserve">
     <value>Edit</value>
   </data>
@@ -135,13 +138,31 @@
   <data name="Delete.Message" xml:space="preserve">
     <value>Are You Sure You Wish To Delete This Shop?</value>
   </data>
+  <data name="Message.Loading" xml:space="preserve">
+    <value>Loading products...</value>
+  </data>
   <data name="Message.DisplayNone" xml:space="preserve">
-    <value>No Shops To Display</value>
+    <value>No products are currently available.</value>
   </data>
   <data name="Message.LoadError" xml:space="preserve">
-    <value>Error Loading Shop</value>
+    <value>Unable to load products.</value>
   </data>
   <data name="Message.DeleteError" xml:space="preserve">
     <value>Error Deleting Shop</value>
   </data>
+  <data name="Cart.Text" xml:space="preserve"><value>Shopping cart</value></data>
+  <data name="Cart.Empty" xml:space="preserve"><value>Your cart is empty.</value></data>
+  <data name="Cart.Unavailable" xml:space="preserve"><value>Product no longer available</value></data>
+  <data name="Cart.QuantityFor" xml:space="preserve"><value>Quantity for {0}</value></data>
+  <data name="Cart.Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Cart.Updated" xml:space="preserve"><value>Cart quantity updated.</value></data>
+  <data name="Cart.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Cart.LoadError" xml:space="preserve"><value>Unable to load your cart. Check that browser storage is enabled.</value></data>
+  <data name="Cart.SaveError" xml:space="preserve"><value>Unable to save your cart. Check that browser storage is enabled.</value></data>
+  <data name="Cart.InvalidQuantity" xml:space="preserve"><value>Enter a valid positive quantity that does not exceed the cart limit.</value></data>
+  <data name="Cart.Added" xml:space="preserve"><value>Added to your cart.</value></data>
+  <data name="Product.Unavailable" xml:space="preserve"><value>This product is no longer available.</value></data>
+  <data name="BackToShop.Text" xml:space="preserve"><value>Back to shop</value></data>
+  <data name="Quantity.Text" xml:space="preserve"><value>Quantity</value></data>
+  <data name="AddToCart.Text" xml:space="preserve"><value>Add to cart</value></data>
 </root>

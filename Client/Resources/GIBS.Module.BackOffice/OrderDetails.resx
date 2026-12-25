@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Order Details" xml:space="preserve"><value>Order details</value></data>
+  <data name="Orders.Action" xml:space="preserve"><value>Orders</value></data>
+  <data name="OrderNumber" xml:space="preserve"><value>Order number</value></data>
+  <data name="CustomerName" xml:space="preserve"><value>Customer name</value></data>
+  <data name="CustomerEmail" xml:space="preserve"><value>Customer email</value></data>
+  <data name="ShippingAddress" xml:space="preserve"><value>Shipping address</value></data>
+  <data name="SubTotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Tax" xml:space="preserve"><value>Tax</value></data>
+  <data name="Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="PaymentReference" xml:space="preserve"><value>Payment reference</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Status.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Status.Fulfilled" xml:space="preserve"><value>Fulfilled</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="SaveStatus" xml:space="preserve"><value>Save status</value></data>
+  <data name="Items" xml:space="preserve"><value>Order items</value></data>
+  <data name="ProductName" xml:space="preserve"><value>Product</value></data>
+  <data name="UnitPrice" xml:space="preserve"><value>Unit price</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="LineTotal" xml:space="preserve"><value>Line total</value></data>
+  <data name="Message.ManualStatus" xml:space="preserve"><value>Changing the status does not verify payment, charge a customer, or issue a refund.</value></data>
+  <data name="Message.InvalidStatus" xml:space="preserve"><value>Select a valid order status.</value></data>
+  <data name="Message.UnknownStatus" xml:space="preserve"><value>Unknown status; select a valid status</value></data>
+  <data name="Message.Saved" xml:space="preserve"><value>Order status saved.</value></data>
+  <data name="Message.NoItems" xml:space="preserve"><value>This order has no items.</value></data>
+  <data name="Message.LoadError" xml:space="preserve"><value>Unable to load the order.</value></data>
+  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save the order status.</value></data>
+</root>

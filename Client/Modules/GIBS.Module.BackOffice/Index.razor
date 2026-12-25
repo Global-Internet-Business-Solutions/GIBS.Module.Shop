@@ -1,0 +1,10 @@
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+
+<ActionLink Action="Products" Security="SecurityAccessLevel.Edit" ResourceKey="Products" />
+<ActionLink Action="Orders" Security="SecurityAccessLevel.Edit" ResourceKey="Orders" />
+
+@code {
+    public override SecurityAccessLevel SecurityAccessLevel => SecurityAccessLevel.Edit;
+    public override string Title => "BackOffice";
+}

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Builder; 
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Oqtane.Infrastructure;
@@ -21,7 +21,9 @@ namespace GIBS.Module.Shop.Startup
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddTransient<IShopService, ServerShopService>();
+            services.AddTransient<IProductService, ServerProductService>();
+            services.AddTransient<IOrderService, ServerOrderService>();
+            services.AddTransient<IOrderRepository, OrderRepository>();
             services.AddDbContextFactory<ShopContext>(opt => { }, ServiceLifetime.Transient);
         }
     }

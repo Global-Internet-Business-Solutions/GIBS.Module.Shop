@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Manage Product" xml:space="preserve"><value>Manage product</value></data>
+  <data name="Name.Text" xml:space="preserve"><value>Name:</value></data>
+  <data name="Sku" xml:space="preserve"><value>SKU</value></data>
+  <data name="ShortDescription" xml:space="preserve"><value>Short description</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="ImageUrl" xml:space="preserve"><value>Image URL</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>Sort order</value></data>
+  <data name="IsActive" xml:space="preserve"><value>Active</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Message.InvalidName" xml:space="preserve"><value>Enter a product name.</value></data>
+  <data name="Message.InvalidPrice" xml:space="preserve"><value>Enter a nonnegative price with at most two decimal places.</value></data>
+  <data name="Message.LoadError" xml:space="preserve"><value>Unable to load the product.</value></data>
+  <data name="Message.SaveValidation" xml:space="preserve"><value>Please provide all required information.</value></data>
+  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save the product.</value></data>
+</root>
