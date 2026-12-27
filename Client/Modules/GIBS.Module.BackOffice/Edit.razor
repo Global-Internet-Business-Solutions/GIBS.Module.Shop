@@ -37,6 +37,14 @@
                 <div class="col-sm-9"><input id="image" class="form-control" @bind="_product.ImageUrl" maxlength="500" /></div>
             </div>
             <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="weightounces">@Localizer["WeightOunces"]</label>
+                <div class="col-sm-9"><input id="weightounces" type="number" class="form-control" @bind="_product.WeightOunces" min="0" max="2147483647" step="1" required /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
+                <label class="col-sm-3" for="inventory">@Localizer["Inventory"]</label>
+                <div class="col-sm-9"><input id="inventory" type="number" class="form-control" @bind="_product.Inventory" min="0" max="2147483647" step="1" required /></div>
+            </div>
+            <div class="row mb-2 align-items-center">
                 <label class="col-sm-3" for="sortorder">@Localizer["SortOrder"]</label>
                 <div class="col-sm-9"><input id="sortorder" type="number" class="form-control" @bind="_product.SortOrder" /></div>
             </div>
@@ -116,6 +124,11 @@
             if (_product.Price < 0 || _product.Price > 9999999999999999.99m || decimal.Round(_product.Price, 2) != _product.Price)
             {
                 AddModuleMessage(Localizer["Message.InvalidPrice"], MessageType.Warning);
+                return;
+            }
+            if (_product.WeightOunces < 0 || _product.Inventory < 0)
+            {
+                AddModuleMessage(Localizer["Message.InvalidStock"], MessageType.Warning);
                 return;
             }
 

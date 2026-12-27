@@ -65,6 +65,14 @@ namespace GIBS.Module.Shop.Services
                 throw new ArgumentException("Invalid order status.", nameof(status));
             }
 
+            var current = _orders.GetOrder(orderId, moduleId);
+            if (current != null && (status == OrderStatuses.Paid || status == OrderStatuses.Fulfilled) &&
+                (current.PaymentState == OrderPaymentStates.Pending || current.PaymentState == OrderPaymentStates.Failed || current.PaymentState == OrderPaymentStates.Expired))
+            {
+                // Payment is confirmed only by Stripe; an unpaid order cannot be marked paid or fulfilled by hand.
+                throw new ArgumentException("Order payment has not been confirmed.", nameof(status));
+            }
+
             var order = _orders.UpdateStatus(orderId, moduleId, status);
             if (order != null)
             {

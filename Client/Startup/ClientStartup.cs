@@ -17,6 +17,14 @@ namespace GIBS.Module.Shop.Startup
             {
                 services.AddScoped<IOrderService, ClientOrderService>();
             }
+            if (!services.Any(s => s.ServiceType == typeof(IShopCredentialsService)))
+            {
+                services.AddScoped<IShopCredentialsService, ClientShopCredentialsService>();
+            }
+            if (!services.Any(s => s.ServiceType == typeof(ICheckoutService)))
+            {
+                services.AddScoped<ICheckoutService, ClientCheckoutService>();
+            }
         }
     }
 }

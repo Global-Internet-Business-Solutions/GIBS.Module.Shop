@@ -7,19 +7,44 @@
 @inject IProductService ProductService
 @inject IStringLocalizer<Index> Localizer
 
-<div class="d-flex justify-content-end mb-3">
-    <a class="btn btn-light" href="@CartUrl" aria-label="@Localizer["Cart.Text"]">
-        <i class="@Icons.Cart" aria-hidden="true"></i> @Localizer["Cart.Text"] (<span aria-live="polite">@(_cartReady ? CartCount.ToString() : "...")</span>)
-    </a>
-</div>
+@if (!_notConfigured)
+{
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-light" href="@CartUrl" aria-label="@Localizer["Cart.Text"]">
+            <i class="@Icons.Cart" aria-hidden="true"></i> @Localizer["Cart.Text"] (<span aria-live="polite">@(_cartReady ? CartCount.ToString() : "...")</span>)
+        </a>
+    </div>
+}
 
 @if (_loading)
 {
     <p>@Localizer["Message.Loading"]</p>
 }
+else if (_notConfigured)
+{
+    <div class="alert alert-warning" role="alert">
+        @(ModuleState.PermissionList != null && UserSecurity.IsAuthorized(PageState.User, PermissionNames.Edit, ModuleState.PermissionList)
+            ? Localizer["Message.ConfigureShop"] : Localizer["Message.ShopUnavailable"])
+    </div>
+}
 else if (_products != null)
 {
-    @if (IsCart)
+    @if (IsOrder)
+    {
+        <OrderConfirmation OrderNumber="@OrderNumber" ShopUrl="@ShopUrl" OnPaid="ClearCartAfterPayment" RenderModeBoundary="@RenderModeBoundary" />
+    }
+    else if (IsCheckout)
+    {
+        @if (_cartReady)
+        {
+            <Checkout Cart="@_cart" CartUrl="@CartUrl" RenderModeBoundary="@RenderModeBoundary" />
+        }
+        else
+        {
+            <p>@Localizer["Message.Loading"]</p>
+        }
+    }
+    else if (IsCart)
     {
         <h2>@Localizer["Cart.Text"]</h2>
         <a href="@ShopUrl">@Localizer["BackToShop.Text"]</a>
@@ -54,6 +79,7 @@ else if (_products != null)
                     </li>
                 }
             </ul>
+            <a class="btn btn-primary mt-3" href="@CheckoutUrl">@Localizer["Checkout.Text"]</a>
         }
     }
     else if (HasProductSelection)
@@ -126,26 +152,37 @@ else if (_products != null)
     private readonly Dictionary<int, string> _cartQuantities = new();
     private Dictionary<int, int> _cart = new();
     private bool _loading = true;
+    private bool _notConfigured;
     private bool _cartReady;
     private bool _saving;
     private string ProductKey => $"shop{ModuleState.ModuleId}product";
     private string CartKey => $"shop{ModuleState.ModuleId}cart";
+    private string CheckoutKey => $"shop{ModuleState.ModuleId}checkout";
+    private string OrderKey => $"shop{ModuleState.ModuleId}order";
     private string StorageKey => $"GIBS.Shop.Cart.{PageState.Site.SiteId}.{ModuleState.ModuleId}";
     private string ShopUrl => NavigateUrl(PageState.Page.Path);
     private string CartUrl => NavigateUrl(PageState.Page.Path, $"{CartKey}=1");
+    private string CheckoutUrl => NavigateUrl(PageState.Page.Path, $"{CheckoutKey}=1");
     private string ProductUrl(int id) => NavigateUrl(PageState.Page.Path, $"{ProductKey}={id}");
+    private bool IsCheckout => PageState.QueryString != null && PageState.QueryString.ContainsKey(CheckoutKey);
     private bool IsCart => PageState.QueryString != null && PageState.QueryString.ContainsKey(CartKey);
+    private bool IsOrder => PageState.QueryString != null && PageState.QueryString.ContainsKey(OrderKey);
+    private string OrderNumber => IsOrder ? PageState.QueryString[OrderKey] : null;
     private bool HasProductSelection => PageState.QueryString != null && PageState.QueryString.ContainsKey(ProductKey);
     private CatalogProduct SelectedProduct => int.TryParse(PageState.QueryString[ProductKey], out var id)
         ? _products.FirstOrDefault(product => product.ProductId == id) : null;
     private long CartCount => _cart.Values.Sum(quantity => (long)quantity);
 
-    private RenderFragment QuantityControls(CatalogProduct product) => @<div class="d-flex align-items-end gap-2 flex-wrap">
+    private RenderFragment QuantityControls(CatalogProduct product) => product.InStock ? @<div class="d-flex align-items-end gap-2 flex-wrap">
         <div>
             <label for="@($"shop-quantity-{ModuleState.PageModuleId}-{product.ProductId}")" class="form-label">@Localizer["Quantity.Text"]</label>
             <input id="@($"shop-quantity-{ModuleState.PageModuleId}-{product.ProductId}")" class="form-control" type="number" min="1" max="2147483647" step="1" required @bind="_quantities[product.ProductId]" @bind:event="oninput" />
         </div>
         <button type="button" class="btn btn-primary" disabled="@(!_cartReady || _saving)" @onclick="() => AddToCart(product)">@Localizer["AddToCart.Text"]</button>
+    </div>
+    : @<div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge text-bg-secondary fs-6">@Localizer["OutOfStock.Text"]</span>
+        <button type="button" class="btn btn-primary" disabled>@Localizer["AddToCart.Text"]</button>
     </div>;
 
     protected override async Task OnInitializedAsync()
@@ -158,6 +195,10 @@ else if (_products != null)
             {
                 _quantities[product.ProductId] = "1";
             }
+        }
+        catch (CatalogNotConfiguredException)
+        {
+            _notConfigured = true;
         }
         catch (Exception ex)
         {
@@ -173,7 +214,7 @@ else if (_products != null)
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
-        if (firstRender)
+        if (firstRender && !_notConfigured)
         {
             try
             {
@@ -204,7 +245,7 @@ else if (_products != null)
 
     private async Task AddToCart(CatalogProduct product)
     {
-        if (!_cartReady || _saving)
+        if (!_cartReady || _saving || !product.InStock)
         {
             return;
         }
@@ -254,6 +295,19 @@ else if (_products != null)
         if (await SaveCart(updated))
         {
             _cartQuantities.Remove(productId);
+        }
+    }
+
+    private async Task ClearCartAfterPayment()
+    {
+        // The cart is only emptied once the server confirms payment.
+        for (var attempt = 0; attempt < 50 && !_cartReady && !_notConfigured; attempt++)
+        {
+            await Task.Delay(200);
+        }
+        if (_cartReady && _cart.Count > 0 && await SaveCart(new Dictionary<int, int>()))
+        {
+            _cartQuantities.Clear();
         }
     }
 

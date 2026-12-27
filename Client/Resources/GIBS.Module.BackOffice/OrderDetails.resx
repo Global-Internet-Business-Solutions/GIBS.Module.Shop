@@ -16,6 +16,15 @@
   <data name="Total" xml:space="preserve"><value>Total</value></data>
   <data name="PaymentReference" xml:space="preserve"><value>Payment reference</value></data>
   <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="PaymentState" xml:space="preserve"><value>Payment state</value></data>
+  <data name="PaymentState.None" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="PaymentState.Pending" xml:space="preserve"><value>Awaiting payment</value></data>
+  <data name="PaymentState.Paid" xml:space="preserve"><value>Paid (confirmed by Stripe)</value></data>
+  <data name="PaymentState.Failed" xml:space="preserve"><value>Payment failed</value></data>
+  <data name="PaymentState.Expired" xml:space="preserve"><value>Payment session expired</value></data>
+  <data name="PaidOn" xml:space="preserve"><value>Paid on</value></data>
+  <data name="ShippingMethod" xml:space="preserve"><value>Shipping method</value></data>
+  <data name="ReviewReason" xml:space="preserve"><value>Needs review:</value></data>
   <data name="Status.Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="Status.Paid" xml:space="preserve"><value>Paid</value></data>
   <data name="Status.Fulfilled" xml:space="preserve"><value>Fulfilled</value></data>
@@ -26,11 +35,11 @@
   <data name="UnitPrice" xml:space="preserve"><value>Unit price</value></data>
   <data name="Quantity" xml:space="preserve"><value>Quantity</value></data>
   <data name="LineTotal" xml:space="preserve"><value>Line total</value></data>
-  <data name="Message.ManualStatus" xml:space="preserve"><value>Changing the status does not verify payment, charge a customer, or issue a refund.</value></data>
+  <data name="Message.ManualStatus" xml:space="preserve"><value>Changing the status does not charge a customer or issue a refund. Orders awaiting payment cannot be marked paid or fulfilled until Stripe confirms payment.</value></data>
   <data name="Message.InvalidStatus" xml:space="preserve"><value>Select a valid order status.</value></data>
   <data name="Message.UnknownStatus" xml:space="preserve"><value>Unknown status; select a valid status</value></data>
   <data name="Message.Saved" xml:space="preserve"><value>Order status saved.</value></data>
   <data name="Message.NoItems" xml:space="preserve"><value>This order has no items.</value></data>
   <data name="Message.LoadError" xml:space="preserve"><value>Unable to load the order.</value></data>
-  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save the order status.</value></data>
+  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save the order status. Orders awaiting payment cannot be marked paid or fulfilled.</value></data>
 </root>

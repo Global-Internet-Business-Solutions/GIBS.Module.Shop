@@ -20,6 +20,10 @@ namespace GIBS.Module.Shop.Models
         public decimal Price { get; set; }
         [StringLength(500)]
         public string ImageUrl { get; set; }
+        [Range(0, int.MaxValue)]
+        public int WeightOunces { get; set; }
+        [Range(0, int.MaxValue)]
+        public int Inventory { get; set; }
         public bool IsActive { get; set; } = true;
         public int SortOrder { get; set; }
     }

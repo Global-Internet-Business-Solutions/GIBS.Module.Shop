@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace GIBS.Module.Shop.Services
@@ -18,5 +19,11 @@ namespace GIBS.Module.Shop.Services
         Task<Models.Product> UpdateProductAsync(Models.Product Product);
 
         Task DeleteProductAsync(int ProductId, int ModuleId);
+    }
+
+    public sealed class CatalogNotConfiguredException : InvalidOperationException
+    {
+        public const string ErrorCode = "CatalogNotConfigured";
+        public CatalogNotConfiguredException(string message = "The Shop catalog is not configured.") : base(message) { }
     }
 }

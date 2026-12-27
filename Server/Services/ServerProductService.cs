@@ -37,31 +37,7 @@ namespace GIBS.Module.Shop.Services
 
         public Task<List<CatalogProduct>> GetCatalogAsync(int shopModuleId)
         {
-            var shop = _modules.GetModule(shopModuleId);
-            if (shop == null || shop.SiteId != _alias.SiteId || shop.ModuleDefinitionName != ShopModuleSettings.ShopDefinition ||
-                !_userPermissions.IsAuthorized(_accessor.HttpContext.User, _alias.SiteId, EntityNames.Module, shopModuleId, PermissionNames.View))
-            {
-                _logger.Log(LogLevel.Error, this, LogFunction.Security, "Unauthorized Catalog Access Attempt {ModuleId}", shopModuleId);
-                throw new UnauthorizedAccessException();
-            }
-
-            var setting = _settings.GetSetting(EntityNames.Module, shopModuleId, ShopModuleSettings.BackOfficeModuleId);
-            if (!int.TryParse(setting?.SettingValue, out var backOfficeModuleId) || backOfficeModuleId <= 0)
-            {
-                throw new InvalidOperationException("The Shop has no BackOffice selected.");
-            }
-            var backOffice = _modules.GetModule(backOfficeModuleId);
-            if (backOffice == null || backOffice.SiteId != shop.SiteId || backOffice.ModuleDefinitionName != ShopModuleSettings.BackOfficeDefinition)
-            {
-                throw new InvalidOperationException("The selected BackOffice is unavailable.");
-            }
-
-            var approval = _settings.GetSetting(EntityNames.Module, backOfficeModuleId, ShopModuleSettings.CatalogApproval(shopModuleId));
-            if (approval?.SettingValue != "true")
-            {
-                throw new InvalidOperationException("The BackOffice has not approved this Shop.");
-            }
-
+            var backOfficeModuleId = CatalogAccess.Resolve(shopModuleId, _alias, _modules, _settings, _userPermissions, _accessor, _logger);
             var products = _productRepository.GetActiveProducts(backOfficeModuleId).Select(product => new CatalogProduct
             {
                 ProductId = product.ProductId,
@@ -70,7 +46,8 @@ namespace GIBS.Module.Shop.Services
                 Description = product.Description,
                 Price = product.Price,
                 ImageUrl = product.ImageUrl,
-                SortOrder = product.SortOrder
+                SortOrder = product.SortOrder,
+                InStock = product.Inventory > 0
             }).ToList();
             return Task.FromResult(products);
         }
@@ -174,6 +151,8 @@ namespace GIBS.Module.Shop.Services
                 existing.Description = Product.Description;
                 existing.Price = Product.Price;
                 existing.ImageUrl = Product.ImageUrl;
+                existing.WeightOunces = Product.WeightOunces;
+                existing.Inventory = Product.Inventory;
                 existing.IsActive = Product.IsActive;
                 existing.SortOrder = Product.SortOrder;
                 Product = _productRepository.UpdateProduct(existing);
@@ -192,7 +171,7 @@ namespace GIBS.Module.Shop.Services
             if (string.IsNullOrWhiteSpace(product.Name) || product.Name.Length > 200 ||
                 product.Sku?.Length > 50 || product.ShortDescription?.Length > 500 || product.ImageUrl?.Length > 500 ||
                 product.Price < 0 || product.Price > 9999999999999999.99m ||
-                decimal.Round(product.Price, 2) != product.Price)
+                decimal.Round(product.Price, 2) != product.Price || product.WeightOunces < 0 || product.Inventory < 0)
             {
                 throw new ArgumentException("Invalid product data.");
             }

@@ -1,0 +1,293 @@
+@using System.Globalization
+@using GIBS.Module.Shop.Models
+@using GIBS.Module.Shop.Services
+@namespace GIBS.Module.BackOffice
+@inherits ModuleBase
+@implements Oqtane.Interfaces.ISettingsControl
+@inject IShopCredentialsService CredentialsService
+@inject ISettingService SettingService
+@inject IStringLocalizer<Settings> Localizer
+
+<div class="container">
+    <h3 class="h5 mt-3">@Localizer["ShipFrom.Header"]</h3>
+    <p>@Localizer["ShipFrom.Help"]</p>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-name">@Localizer["ShipFrom.Name"]</label>
+        <div class="col-sm-9"><input id="ship-from-name" class="form-control" maxlength="100" required="@HasShipFrom" @bind="_shipFromName" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-company">@Localizer["ShipFrom.Company"]</label>
+        <div class="col-sm-9"><input id="ship-from-company" class="form-control" maxlength="100" @bind="_shipFromCompany" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-street1">@Localizer["ShipFrom.Street1"]</label>
+        <div class="col-sm-9"><input id="ship-from-street1" class="form-control" maxlength="100" required="@HasShipFrom" @bind="_shipFromStreet1" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-street2">@Localizer["ShipFrom.Street2"]</label>
+        <div class="col-sm-9"><input id="ship-from-street2" class="form-control" maxlength="100" @bind="_shipFromStreet2" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-city">@Localizer["ShipFrom.City"]</label>
+        <div class="col-sm-9"><input id="ship-from-city" class="form-control" maxlength="100" required="@HasShipFrom" @bind="_shipFromCity" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-state">@Localizer["ShipFrom.State"]</label>
+        <div class="col-sm-9">
+            <select id="ship-from-state" class="form-select" required="@HasShipFrom" @bind="_shipFromState" disabled="@(!_loaded)">
+                <option value="">@Localizer["ShipFrom.SelectState"]</option>
+                @foreach (var state in UsAddressRules.States)
+                {
+                    <option value="@state.Code">@state.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-zip">@Localizer["ShipFrom.Zip"]</label>
+        <div class="col-sm-9"><input id="ship-from-zip" class="form-control" maxlength="10" pattern="[0-9]{5}(-[0-9]{4})?" required="@HasShipFrom" @bind="_shipFromZip" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="ship-from-country">@Localizer["ShipFrom.Country"]</label>
+        <div class="col-sm-9"><input id="ship-from-country" class="form-control" value="@Localizer["ShipFrom.UnitedStates"]" disabled /></div>
+    </div>
+    <h3 class="h5 mt-3">@Localizer["Box.Header"]</h3>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="box-length">@Localizer["Box.Length"]</label>
+        <div class="col-sm-9"><input id="box-length" class="form-control" type="number" min="0.01" max="10000" step="0.01" required="@HasBox" @bind="_boxLength" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="box-width">@Localizer["Box.Width"]</label>
+        <div class="col-sm-9"><input id="box-width" class="form-control" type="number" min="0.01" max="10000" step="0.01" required="@HasBox" @bind="_boxWidth" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="box-height">@Localizer["Box.Height"]</label>
+        <div class="col-sm-9"><input id="box-height" class="form-control" type="number" min="0.01" max="10000" step="0.01" required="@HasBox" @bind="_boxHeight" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="box-weight">@Localizer["Box.Weight"]</label>
+        <div class="col-sm-9"><input id="box-weight" class="form-control" type="number" min="0" max="2147483647" step="1" required="@HasBox" @bind="_boxWeight" disabled="@(!_loaded)" /></div>
+    </div>
+    <h3 class="h5 mt-3">@Localizer["Carriers.Header"]</h3>
+    <p>@Localizer["Carriers.Help"]</p>
+    <div class="form-check"><input id="carrier-ups" type="checkbox" class="form-check-input" @bind="_enableUps" disabled="@(!_loaded)" /><label for="carrier-ups" class="form-check-label">@Localizer["Carriers.Ups"]</label></div>
+    <div class="form-check"><input id="carrier-usps" type="checkbox" class="form-check-input" @bind="_enableUsps" disabled="@(!_loaded)" /><label for="carrier-usps" class="form-check-label">@Localizer["Carriers.Usps"]</label></div>
+    <div class="form-check"><input id="carrier-other" type="checkbox" class="form-check-input" @bind="_enableOtherCarriers" disabled="@(!_loaded)" /><label for="carrier-other" class="form-check-label">@Localizer["Carriers.Other"]</label></div>
+    <div class="row mt-2 mb-1 align-items-center">
+        <label class="col-sm-3" for="carrier-additional">@Localizer["Carriers.Additional"]</label>
+        <div class="col-sm-9">
+            <input id="carrier-additional" class="form-control" maxlength="1000" @bind="_additionalCarriers" disabled="@(!_loaded || _enableOtherCarriers)" aria-describedby="carrier-additional-help" />
+            <div id="carrier-additional-help" class="form-text">@Localizer["Carriers.AdditionalHelp"]</div>
+        </div>
+    </div>
+    <h3 class="h5 mt-3">@Localizer["Tax.Header"]</h3>
+    <p>@Localizer["Tax.Help"]</p>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="tax-label">@Localizer["Tax.Label"]</label>
+        <div class="col-sm-9"><input id="tax-label" class="form-control" maxlength="50" placeholder="@SalesTax.DefaultLabel" @bind="_taxLabel" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="tax-percentage">@Localizer["Tax.Percentage"]</label>
+        <div class="col-sm-9">
+            <input id="tax-percentage" class="form-control" inputmode="decimal" maxlength="8" @bind="_taxPercentage" @bind:event="oninput" disabled="@(!_loaded)" aria-describedby="tax-percentage-help" />
+            <div id="tax-percentage-help" class="form-text">@Localizer["Tax.PercentageHelp"]</div>
+        </div>
+    </div>
+    <h3 class="h5 mt-3">@Localizer["Credentials.Header"]</h3>
+    <p>@Localizer["Credentials.Help"]</p>
+    <p class="text-warning">@Localizer["Credentials.Warning"]</p>
+    <div class="row mb-2 align-items-center">
+        <label class="col-sm-3" for="stripe-secret">@Localizer["Credentials.StripeSecret"]</label>
+        <div class="col-sm-9">
+            <input id="stripe-secret" type="password" class="form-control" autocomplete="new-password" maxlength="512" pattern="\S*" @bind="_stripeSecret" disabled="@(!_loaded || _clearStripeSecret)" />
+            @if (_hasStripeSecret) { <div class="form-check"><input id="clear-stripe-secret" type="checkbox" class="form-check-input" @bind="_clearStripeSecret" disabled="@(!_loaded)" /><label for="clear-stripe-secret" class="form-check-label">@Localizer["Credentials.Clear"]</label></div> }
+        </div>
+    </div>
+    <div class="row mb-2 align-items-center">
+        <label class="col-sm-3" for="stripe-webhook">@Localizer["Credentials.StripeWebhook"]</label>
+        <div class="col-sm-9">
+            <input id="stripe-webhook" type="password" class="form-control" autocomplete="new-password" maxlength="512" pattern="\S*" @bind="_stripeWebhook" disabled="@(!_loaded || _clearStripeWebhook)" />
+            @if (_hasStripeWebhook) { <div class="form-check"><input id="clear-stripe-webhook" type="checkbox" class="form-check-input" @bind="_clearStripeWebhook" disabled="@(!_loaded)" /><label for="clear-stripe-webhook" class="form-check-label">@Localizer["Credentials.Clear"]</label></div> }
+        </div>
+    </div>
+    <div class="row mb-2 align-items-center">
+        <label class="col-sm-3" for="shippo-token">@Localizer["Credentials.Shippo"]</label>
+        <div class="col-sm-9">
+            <input id="shippo-token" type="password" class="form-control" autocomplete="new-password" maxlength="512" pattern="\S*" @bind="_shippoToken" disabled="@(!_loaded || _clearShippoToken)" />
+            @if (_hasShippoToken) { <div class="form-check"><input id="clear-shippo-token" type="checkbox" class="form-check-input" @bind="_clearShippoToken" disabled="@(!_loaded)" /><label for="clear-shippo-token" class="form-check-label">@Localizer["Credentials.Clear"]</label></div> }
+        </div>
+    </div>
+</div>
+
+@code {
+    public override string Title => "BackOffice Settings";
+    private string _shipFromName, _shipFromCompany, _shipFromStreet1, _shipFromStreet2, _shipFromCity, _shipFromState, _shipFromZip;
+    private decimal? _boxLength, _boxWidth, _boxHeight;
+    private int? _boxWeight;
+    private bool _enableUps, _enableUsps, _enableOtherCarriers;
+    private string _additionalCarriers;
+    private string _taxLabel, _taxPercentage;
+    private string _stripeSecret, _stripeWebhook, _shippoToken;
+    private bool _hasStripeSecret, _hasStripeWebhook, _hasShippoToken;
+    private bool _clearStripeSecret, _clearStripeWebhook, _clearShippoToken;
+    private bool _loaded;
+    private bool HasBox => _boxLength.HasValue || _boxWidth.HasValue || _boxHeight.HasValue || _boxWeight.HasValue;
+    private bool HasShipFrom => new[] { _shipFromName, _shipFromCompany, _shipFromStreet1, _shipFromStreet2, _shipFromCity, _shipFromState, _shipFromZip }.Any(value => !string.IsNullOrWhiteSpace(value));
+    private bool ValidShipFrom => !HasShipFrom || (!string.IsNullOrWhiteSpace(_shipFromName) && !string.IsNullOrWhiteSpace(_shipFromStreet1) &&
+        !string.IsNullOrWhiteSpace(_shipFromCity) && UsAddressRules.IsValidState(_shipFromState) && UsAddressRules.IsValidZip(_shipFromZip));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadSettingsAsync();
+            _loaded = true;
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading BackOffice Settings {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private async Task LoadSettingsAsync()
+    {
+        var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+        _shipFromName = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromName, string.Empty);
+        _shipFromCompany = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromCompany, string.Empty);
+        _shipFromStreet1 = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromStreet1, string.Empty);
+        _shipFromStreet2 = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromStreet2, string.Empty);
+        _shipFromCity = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromCity, string.Empty);
+        _shipFromState = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromState, string.Empty);
+        _shipFromZip = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromZip, string.Empty);
+        var country = SettingService.GetSetting(settings, ShopModuleSettings.ShipFromCountry, string.Empty);
+        if (!string.IsNullOrEmpty(country) && country != "US")
+        {
+            throw new InvalidOperationException("Invalid ship-from country.");
+        }
+        _boxLength = ReadDecimal(settings, ShopModuleSettings.BoxLengthInches);
+        _boxWidth = ReadDecimal(settings, ShopModuleSettings.BoxWidthInches);
+        _boxHeight = ReadDecimal(settings, ShopModuleSettings.BoxHeightInches);
+        _enableUps = ReadCarrierEnabled(settings, ShopModuleSettings.EnableUpsRates);
+        _enableUsps = ReadCarrierEnabled(settings, ShopModuleSettings.EnableUspsRates);
+        _enableOtherCarriers = ReadCarrierEnabled(settings, ShopModuleSettings.EnableOtherCarrierRates);
+        _additionalCarriers = SettingService.GetSetting(settings, ShopModuleSettings.AdditionalShippingCarriers, string.Empty);
+        _taxLabel = SettingService.GetSetting(settings, ShopModuleSettings.TaxLabel, string.Empty);
+        _taxPercentage = SettingService.GetSetting(settings, ShopModuleSettings.TaxPercentage, string.Empty);
+        var weight = SettingService.GetSetting(settings, ShopModuleSettings.BoxWeightOunces, string.Empty);
+        _boxWeight = null;
+        if (!string.IsNullOrEmpty(weight))
+        {
+            if (!int.TryParse(weight, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedWeight))
+            {
+                throw new InvalidOperationException("Invalid shipping box weight.");
+            }
+            _boxWeight = parsedWeight;
+        }
+        _hasStripeSecret = !string.IsNullOrEmpty(SettingService.GetSetting(settings, ShopModuleSettings.StripeSecretKey, string.Empty));
+        _hasStripeWebhook = !string.IsNullOrEmpty(SettingService.GetSetting(settings, ShopModuleSettings.StripeWebhookSecret, string.Empty));
+        _hasShippoToken = !string.IsNullOrEmpty(SettingService.GetSetting(settings, ShopModuleSettings.ShippoApiToken, string.Empty));
+    }
+
+    private decimal? ReadDecimal(Dictionary<string, string> settings, string name)
+    {
+        var value = SettingService.GetSetting(settings, name, string.Empty);
+        if (string.IsNullOrEmpty(value)) return null;
+        if (!decimal.TryParse(value, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var result))
+        {
+            throw new InvalidOperationException("Invalid shipping box dimension.");
+        }
+        return result;
+    }
+
+    private bool ReadCarrierEnabled(Dictionary<string, string> settings, string name)
+    {
+        var value = SettingService.GetSetting(settings, name, bool.TrueString);
+        if (!bool.TryParse(value, out var enabled)) throw new InvalidOperationException("Invalid shipping carrier setting.");
+        return enabled;
+    }
+
+    private static bool ValidDimension(decimal? value) => value.HasValue && value.Value >= 0.01m && value.Value <= 10000m && decimal.Round(value.Value, 2) == value.Value;
+    private static string CredentialValue(string value, bool clear) => clear ? string.Empty : (string.IsNullOrEmpty(value) ? null : value);
+
+    public async Task UpdateSettings()
+    {
+        if (!_loaded)
+        {
+            AddModuleMessage(Localizer["Message.NotReady"], MessageType.Warning);
+            throw new InvalidOperationException("BackOffice settings are not ready to save.");
+        }
+        if (HasBox && (!ValidDimension(_boxLength) || !ValidDimension(_boxWidth) || !ValidDimension(_boxHeight) || !_boxWeight.HasValue || _boxWeight < 0))
+        {
+            AddModuleMessage(Localizer["Message.InvalidBox"], MessageType.Warning);
+            throw new InvalidOperationException("Invalid shipping box configuration.");
+        }
+        if (!ValidShipFrom)
+        {
+            AddModuleMessage(Localizer["Message.InvalidShipFrom"], MessageType.Warning);
+            throw new InvalidOperationException("Invalid ship-from address.");
+        }
+        if (!SalesTax.TryParsePercentage(_taxPercentage, out var taxPercentage))
+        {
+            AddModuleMessage(Localizer["Message.InvalidTax"], MessageType.Warning);
+            throw new InvalidOperationException("Invalid sales tax percentage.");
+        }
+        try
+        {
+            var values = new Dictionary<string, string>
+            {
+                [ShopModuleSettings.ShipFromName] = _shipFromName?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromCompany] = _shipFromCompany?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromStreet1] = _shipFromStreet1?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromStreet2] = _shipFromStreet2?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromCity] = _shipFromCity?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromState] = _shipFromState ?? string.Empty,
+                [ShopModuleSettings.ShipFromZip] = _shipFromZip?.Trim() ?? string.Empty,
+                [ShopModuleSettings.ShipFromCountry] = HasShipFrom ? "US" : string.Empty,
+                [ShopModuleSettings.BoxLengthInches] = _boxLength?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                [ShopModuleSettings.BoxWidthInches] = _boxWidth?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                [ShopModuleSettings.BoxHeightInches] = _boxHeight?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                [ShopModuleSettings.BoxWeightOunces] = _boxWeight?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+                [ShopModuleSettings.EnableUpsRates] = _enableUps.ToString(),
+                [ShopModuleSettings.EnableUspsRates] = _enableUsps.ToString(),
+                [ShopModuleSettings.EnableOtherCarrierRates] = _enableOtherCarriers.ToString(),
+                [ShopModuleSettings.AdditionalShippingCarriers] = _additionalCarriers?.Trim() ?? string.Empty,
+                [ShopModuleSettings.TaxLabel] = _taxLabel?.Trim() ?? string.Empty,
+                [ShopModuleSettings.TaxPercentage] = taxPercentage > 0 ? taxPercentage.ToString("0.####", CultureInfo.InvariantCulture) : string.Empty
+            };
+            var settings = new Dictionary<string, string>();
+            foreach (var item in values)
+            {
+                settings = SettingService.SetSetting(settings, item.Key, item.Value);
+            }
+            await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
+            var saved = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+            if (values.Any(item => !saved.TryGetValue(item.Key, out var value) || value != item.Value))
+            {
+                throw new InvalidOperationException("Shipping settings could not be saved.");
+            }
+
+            var credentials = new ShopCredentials
+            {
+                StripeSecretKey = CredentialValue(_stripeSecret, _clearStripeSecret),
+                StripeWebhookSecret = CredentialValue(_stripeWebhook, _clearStripeWebhook),
+                ShippoApiToken = CredentialValue(_shippoToken, _clearShippoToken)
+            };
+            if (credentials.StripeSecretKey != null || credentials.StripeWebhookSecret != null || credentials.ShippoApiToken != null)
+            {
+                await CredentialsService.UpdateCredentialsAsync(ModuleState.ModuleId, credentials);
+                _hasStripeSecret = credentials.StripeSecretKey == null ? _hasStripeSecret : credentials.StripeSecretKey.Length > 0;
+                _hasStripeWebhook = credentials.StripeWebhookSecret == null ? _hasStripeWebhook : credentials.StripeWebhookSecret.Length > 0;
+                _hasShippoToken = credentials.ShippoApiToken == null ? _hasShippoToken : credentials.ShippoApiToken.Length > 0;
+                _stripeSecret = _stripeWebhook = _shippoToken = null;
+                _clearStripeSecret = _clearStripeWebhook = _clearShippoToken = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Saving BackOffice Settings {ModuleId}", ModuleState.ModuleId);
+            AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
+            throw;
+        }
+    }
+}

@@ -23,6 +23,7 @@ else if (_orders != null)
             <th>@Localizer["Customer"]</th>
             <th>@Localizer["Total"]</th>
             <th>@Localizer["Status"]</th>
+            <th>@Localizer["PaymentState"]</th>
             <th>@Localizer["CreatedOn"]</th>
         </Header>
         <Row>
@@ -31,7 +32,14 @@ else if (_orders != null)
             <td>@context.CustomerEmail</td>
             <td>@context.TotalAmount.ToString("N2")</td>
             <td>@Localizer[$"Status.{context.Status}"]</td>
-            <td>@context.CreatedOn.ToString("g")</td>
+            <td>
+                @Localizer[$"PaymentState.{context.PaymentState}"]
+                @if (!string.IsNullOrWhiteSpace(context.ReviewReason))
+                {
+                    <span class="badge bg-danger ms-1" title="@context.ReviewReason">@Localizer["NeedsReview"]</span>
+                }
+            </td>
+            <td>@context.CreatedOn.ToLocalTime().ToString("g")</td>
         </Row>
     </Pager>
 }

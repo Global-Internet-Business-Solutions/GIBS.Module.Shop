@@ -1,0 +1,364 @@
+﻿@using System.Globalization
+@using GIBS.Module.Shop.Services
+@using GIBS.Module.Shop.Models
+
+@namespace GIBS.Module.Shop
+@inherits ModuleBase
+@inject ICheckoutService CheckoutService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Checkout> Localizer
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="h3 mb-0">@Localizer["Title"]</h2>
+    <a class="btn btn-outline-secondary btn-sm" href="@CartUrl">@Localizer["BackToCart"]</a>
+</div>
+
+@if (Cart == null || Cart.Count == 0)
+{
+    <div class="alert alert-info" role="status">@Localizer["EmptyCart"]</div>
+}
+else
+{
+if (IsCancelled)
+{
+    <div class="alert alert-info" role="status">@Localizer["Cancelled"]</div>
+}
+
+if (PageState.User == null && PageState.Site.AllowRegistration)
+{
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 border rounded bg-light p-3 mb-3">
+        <small class="text-muted flex-grow-1">@Localizer["RegisterHelp"]</small>
+        <UserProfile ShowRegister="true" CssClass="btn btn-outline-primary btn-sm" />
+    </div>
+}
+
+if (_error != null)
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <EditForm Model="_address" OnValidSubmit="GetRates" FormName="@($"shop-checkout-{ModuleState.ModuleId}")">
+            <DataAnnotationsValidator />
+            <fieldset disabled="@_busy">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h3 class="h5 mb-0"><span class="badge rounded-pill bg-primary me-2">1</span>@Localizer["ShippingAddress"]</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <h4 class="h6 text-uppercase text-muted mb-0">@Localizer["ContactSection"]</h4>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="@Id("email")" class="form-label">@Localizer["Email"]</label>
+                                <InputText id="@Id("email")" class="form-control" type="email" autocomplete="email" @bind-Value="_address.Email" />
+                                <ValidationMessage For="() => _address.Email" class="text-danger small" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="@Id("name")" class="form-label">@Localizer["Name"]</label>
+                                <InputText id="@Id("name")" class="form-control" autocomplete="name" @bind-Value="_address.Name" />
+                                <ValidationMessage For="() => _address.Name" class="text-danger small" />
+                            </div>
+                            <div class="col-12 pt-2">
+                                <h4 class="h6 text-uppercase text-muted mb-0">@Localizer["ShippingAddress"]</h4>
+                            </div>
+                            <div class="col-12">
+                                <label for="@Id("street1")" class="form-label">@Localizer["Street1"]</label>
+                                <InputText id="@Id("street1")" class="form-control" autocomplete="address-line1" @bind-Value="_address.Street1" @bind-Value:after="Invalidate" />
+                                <ValidationMessage For="() => _address.Street1" class="text-danger small" />
+                            </div>
+                            <div class="col-12">
+                                <label for="@Id("street2")" class="form-label">@Localizer["Street2"]</label>
+                                <InputText id="@Id("street2")" class="form-control" autocomplete="address-line2" @bind-Value="_address.Street2" @bind-Value:after="Invalidate" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="@Id("city")" class="form-label">@Localizer["City"]</label>
+                                <InputText id="@Id("city")" class="form-control" autocomplete="address-level2" @bind-Value="_address.City" @bind-Value:after="Invalidate" />
+                                <ValidationMessage For="() => _address.City" class="text-danger small" />
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label for="@Id("state")" class="form-label">@Localizer["State"]</label>
+                                <InputSelect id="@Id("state")" class="form-select" autocomplete="address-level1" @bind-Value="_address.State" @bind-Value:after="Invalidate">
+                                    <option value="">@Localizer["SelectState"]</option>
+                                    @foreach (var state in UsAddressRules.States)
+                                    {
+                                        <option value="@state.Code">@state.Name</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => _address.State" class="text-danger small" />
+                            </div>
+                            <div class="col-md-3 col-6">
+                                <label for="@Id("zip")" class="form-label">@Localizer["Zip"]</label>
+                                <InputText id="@Id("zip")" class="form-control" inputmode="numeric" autocomplete="postal-code" @bind-Value="_address.Zip" @bind-Value:after="Invalidate" />
+                                <ValidationMessage For="() => _address.Zip" class="text-danger small" />
+                            </div>
+                            <div class="col-12">
+                                <small class="text-muted d-block">@Localizer["Country"]</small>
+                                <small class="text-muted d-block">@Localizer["ShippingPrivacy"]</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex align-items-center gap-3 flex-wrap">
+                        <button type="submit" class="btn @(_quote == null ? "btn-primary" : "btn-outline-primary")">
+                            @if (_loadingRates)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                                @Localizer["LoadingRates"]
+                            }
+                            else
+                            {
+                                @Localizer["GetRates"]
+                            }
+                        </button>
+                        <small class="text-muted">@Localizer["ChangeAddressNotice"]</small>
+                    </div>
+                </div>
+            </fieldset>
+        </EditForm>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h3 class="h5 mb-0"><span class="badge rounded-pill @(_quote == null ? "bg-secondary" : "bg-primary") me-2">2</span>@Localizer["ShippingStep"]</h3>
+            </div>
+            <div class="card-body">
+                @if (_quote == null)
+                {
+                    <p class="text-muted mb-0">@Localizer["ShippingStepHint"]</p>
+                }
+                else
+                {
+                    <div class="list-group" role="radiogroup" aria-label="@Localizer["ShippingRates"]">
+                        @foreach (var rate in _quote.Rates)
+                        {
+                            var selected = rate.Id == _selectedRateId;
+                            <label @key="rate.Id" class="list-group-item list-group-item-action d-flex align-items-center gap-3 @(selected ? "active" : "")">
+                                <input class="form-check-input mt-0" type="radio" name="@Id("rate")" checked="@selected" disabled="@_busy" @onchange="() => SelectRate(rate.Id)" />
+                                <span class="flex-grow-1">
+                                    <span class="d-block fw-semibold">@rate.Carrier - @rate.Service</span>
+                                    @if (rate.EstimatedDays.HasValue)
+                                    {
+                                        <small class="@(selected ? "" : "text-muted")">@Localizer["EstimatedDays", rate.EstimatedDays.Value]</small>
+                                    }
+                                </span>
+                                <span class="fw-semibold">@rate.Amount.ToString("N2")</span>
+                            </label>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm position-sticky" style="top: 1rem">
+            <div class="card-header bg-white">
+                <h3 class="h5 mb-0">@Localizer["OrderSummary"]</h3>
+            </div>
+            <div class="card-body">
+                @if (_quote != null)
+                {
+                    <ul class="list-unstyled mb-3">
+                        @foreach (var line in _quote.Lines)
+                        {
+                            <li @key="line.ProductId" class="d-flex justify-content-between gap-3 py-2 border-bottom">
+                                <span>
+                                    <span class="d-block">@line.Name</span>
+                                    <small class="text-muted">@Localizer["Quantity"] @line.Quantity &times; @line.UnitPrice.ToString("N2") @Localizer["Each"]</small>
+                                </span>
+                                <span class="text-nowrap">@line.LineTotal.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+                    <dl class="row mb-0">
+                        <dt class="col-7 fw-normal">@Localizer["Subtotal"]</dt>
+                        <dd class="col-5 text-end">@_quote.Subtotal.ToString("N2")</dd>
+                        <dt class="col-7 fw-normal">@Localizer["ShippingLine"]</dt>
+                        <dd class="col-5 text-end">@(SelectedRate != null ? SelectedRate.Amount.ToString("N2") : "-")</dd>
+                        @if (_quote.TaxAmount > 0)
+                        {
+                            <dt class="col-7 fw-normal">@_quote.TaxLabel (@_quote.TaxPercentage.ToString("0.####", CultureInfo.InvariantCulture)%)</dt>
+                            <dd class="col-5 text-end">@_quote.TaxAmount.ToString("N2")</dd>
+                        }
+                    </dl>
+                    <hr />
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>@Localizer["EstimatedTotal"]</span>
+                        <span>@((_quote.Subtotal + _quote.TaxAmount + (SelectedRate?.Amount ?? 0m)).ToString("N2"))</span>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">@Localizer["ShippingStepHint"]</p>
+                }
+            </div>
+            <div class="card-footer bg-white">
+                <button type="button" class="btn btn-success btn-lg w-100" disabled="@(_busy || SelectedRate == null)" @onclick="Pay">
+                    @if (_paying)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+                        @Localizer["Redirecting"]
+                    }
+                    else
+                    {
+                        <i class="@Icons.LockLocked me-1" aria-hidden="true"></i>
+                        @Localizer["PayNow"]
+                    }
+                </button>
+                @if (_quote != null && SelectedRate == null)
+                {
+                    <small class="text-muted d-block mt-2">@Localizer["SelectRateFirst"]</small>
+                }
+                <small class="text-muted d-block mt-2">@Localizer["PaymentSecurity"]</small>
+                <small class="text-muted d-block mt-2">@Localizer["TaxNotice"]</small>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
+@code {
+    private static readonly HashSet<string> KnownCodes = new()
+    {
+        "InvalidAddress", "InvalidCart", "InvalidReturn", "Unavailable", "NotConfigured", "NoRates",
+        "RateLimited", "PaymentNotConfigured", "QuoteChanged", "PaymentUnavailable", "ShippingUnavailable"
+    };
+
+    [Parameter]
+    public Dictionary<int, int> Cart { get; set; }
+
+    [Parameter]
+    public string CartUrl { get; set; }
+
+    private readonly CheckoutAddress _address = new();
+    private CheckoutQuote _quote;
+    private string _selectedRateId;
+    private string _error;
+    private bool _loadingRates;
+    private bool _paying;
+    private bool _busy;
+
+    private bool IsCancelled => PageState.QueryString != null && PageState.QueryString.ContainsKey($"shop{ModuleState.ModuleId}cancelled");
+    private ShippingRate SelectedRate => _quote?.Rates?.FirstOrDefault(rate => rate.Id == _selectedRateId);
+    private string Id(string name) => $"checkout-{ModuleState.PageModuleId}-{name}";
+
+    private List<CheckoutItem> Items() =>
+        Cart.Select(entry => new CheckoutItem { ProductId = entry.Key, Quantity = entry.Value }).ToList();
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        var email = PageState.User?.Email?.Trim();
+        if (string.IsNullOrEmpty(_address.Email) && !string.IsNullOrEmpty(email) && email.Length <= 254)
+        {
+            _address.Email = email;
+        }
+    }
+
+    private void Invalidate()
+    {
+        if (_quote != null)
+        {
+            _quote = null;
+            _selectedRateId = null;
+        }
+    }
+
+    private void SelectRate(string id) => _selectedRateId = id;
+
+    private async Task GetRates()
+    {
+        if (_busy)
+        {
+            return;
+        }
+        _busy = true;
+        _loadingRates = true;
+        _error = null;
+        Invalidate();
+        try
+        {
+            _quote = await CheckoutService.GetQuoteAsync(ModuleState.ModuleId, new CheckoutQuoteRequest { Address = _address, Items = Items() });
+            _selectedRateId = _quote.Rates?.Count == 1 ? _quote.Rates[0].Id : null;
+        }
+        catch (CheckoutException ex)
+        {
+            _error = ErrorText(ex.Code, "ShippingUnavailable");
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Getting Shipping Rates {ModuleId}", ModuleState.ModuleId);
+            _error = Localizer["ShippingUnavailable"];
+        }
+        finally
+        {
+            _loadingRates = false;
+            _busy = false;
+        }
+    }
+
+    private async Task Pay()
+    {
+        var rate = SelectedRate;
+        if (_busy || _quote == null || rate == null)
+        {
+            return;
+        }
+        _busy = true;
+        _paying = true;
+        _error = null;
+        var redirecting = false;
+        try
+        {
+            var session = await CheckoutService.CreatePaymentSessionAsync(ModuleState.ModuleId, new CheckoutPaymentRequest
+            {
+                Address = _address,
+                Items = Items(),
+                Quote = _quote,
+                SelectedRateId = rate.Id,
+                ReturnPath = PageState.Page.Path ?? string.Empty
+            });
+            redirecting = true;
+            NavigationManager.NavigateTo(session.Url, forceLoad: true);
+        }
+        catch (CheckoutException ex)
+        {
+            var code = ex.Code;
+            _paying = false;
+            _busy = false;
+            if (code == "QuoteChanged")
+            {
+                await GetRates();
+                _error = Localizer["QuoteChanged"];
+            }
+            else
+            {
+                _error = ErrorText(code, "PaymentUnavailable");
+            }
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Starting Payment {ModuleId}", ModuleState.ModuleId);
+            _error = Localizer["PaymentUnavailable"];
+        }
+        finally
+        {
+            if (!redirecting)
+            {
+                _paying = false;
+                _busy = false;
+            }
+        }
+    }
+
+    // The client service reports unknown server failures as ShippingUnavailable; show payment wording when paying.
+    private string ErrorText(string code, string fallback)
+    {
+        if (fallback == "PaymentUnavailable" && code == "ShippingUnavailable")
+        {
+            code = fallback;
+        }
+        return Localizer[KnownCodes.Contains(code) ? code : fallback];
+    }
+}

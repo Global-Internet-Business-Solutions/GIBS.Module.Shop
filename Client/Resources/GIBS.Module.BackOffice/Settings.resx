@@ -4,4 +4,46 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ShipFrom.Header" xml:space="preserve"><value>Ship-from address</value></data>
+  <data name="ShipFrom.Help" xml:space="preserve"><value>Enter a complete US address, or leave all address fields blank until shipping is configured.</value></data>
+  <data name="ShipFrom.Name" xml:space="preserve"><value>Contact name</value></data>
+  <data name="ShipFrom.Company" xml:space="preserve"><value>Company (optional)</value></data>
+  <data name="ShipFrom.Street1" xml:space="preserve"><value>Street address</value></data>
+  <data name="ShipFrom.Street2" xml:space="preserve"><value>Apartment, suite, etc. (optional)</value></data>
+  <data name="ShipFrom.City" xml:space="preserve"><value>City</value></data>
+  <data name="ShipFrom.State" xml:space="preserve"><value>State or territory</value></data>
+  <data name="ShipFrom.SelectState" xml:space="preserve"><value>-- Select a state or territory --</value></data>
+  <data name="ShipFrom.Zip" xml:space="preserve"><value>ZIP code</value></data>
+  <data name="ShipFrom.Country" xml:space="preserve"><value>Country</value></data>
+  <data name="ShipFrom.UnitedStates" xml:space="preserve"><value>United States (US)</value></data>
+  <data name="Box.Header" xml:space="preserve"><value>Shipping box</value></data>
+  <data name="Box.Length" xml:space="preserve"><value>Length (inches)</value></data>
+  <data name="Box.Width" xml:space="preserve"><value>Width (inches)</value></data>
+  <data name="Box.Height" xml:space="preserve"><value>Height (inches)</value></data>
+  <data name="Box.Weight" xml:space="preserve"><value>Empty box weight (ounces)</value></data>
+  <data name="Carriers.Header" xml:space="preserve"><value>Shipping carriers</value></data>
+  <data name="Carriers.Help" xml:space="preserve"><value>Choose which carrier rates customers can see. Shippo must also provide rates for the carrier.</value></data>
+  <data name="Carriers.Ups" xml:space="preserve"><value>Enable UPS</value></data>
+  <data name="Carriers.Usps" xml:space="preserve"><value>Enable USPS</value></data>
+  <data name="Carriers.Other" xml:space="preserve"><value>Enable all other carriers</value></data>
+  <data name="Carriers.Additional" xml:space="preserve"><value>Additional carriers</value></data>
+  <data name="Carriers.AdditionalHelp" xml:space="preserve"><value>When all other carriers are disabled, enter additional Shippo provider names separated by commas (for example, FedEx, DHL Express). UPS and USPS are controlled by their own checkboxes.</value></data>
+  <data name="Credentials.Header" xml:space="preserve"><value>Payment and shipping credentials</value></data>
+  <data name="Credentials.Help" xml:space="preserve"><value>Leave a field blank to keep its current value. Saved values are not displayed.</value></data>
+  <data name="Credentials.Warning" xml:space="preserve"><value>Credentials are stored unencrypted in private Oqtane settings and can be accessed by BackOffice editors.</value></data>
+  <data name="Credentials.StripeSecret" xml:space="preserve"><value>Stripe secret key</value></data>
+  <data name="Credentials.StripeWebhook" xml:space="preserve"><value>Stripe webhook signing secret</value></data>
+  <data name="Credentials.Shippo" xml:space="preserve"><value>Shippo API token</value></data>
+  <data name="Credentials.Clear" xml:space="preserve"><value>Remove saved credential</value></data>
+  <data name="Message.InvalidBox" xml:space="preserve"><value>Enter all box dimensions in inches and the empty box weight in ounces, or leave all box fields empty.</value></data>
+  <data name="Message.InvalidShipFrom" xml:space="preserve"><value>Enter a contact name, street address, city, US state or territory, and five-digit or ZIP+4 code, or leave all ship-from fields blank.</value></data>
+  <data name="Tax.Header" xml:space="preserve"><value>Sales tax</value></data>
+  <data name="Tax.Help" xml:space="preserve"><value>A flat rate added to every order's item subtotal (shipping is not taxed). Leave the percentage blank to charge no tax.</value></data>
+  <data name="Tax.Label" xml:space="preserve"><value>Tax label</value></data>
+  <data name="Tax.Percentage" xml:space="preserve"><value>Tax percentage</value></data>
+  <data name="Tax.PercentageHelp" xml:space="preserve"><value>Enter the rate without a percent sign, for example 6.25 for 6.25%.</value></data>
+  <data name="Message.InvalidTax" xml:space="preserve"><value>Enter the sales tax percentage as a number from 0 to 100 with at most four decimals, for example 6.25, or leave it blank for no tax.</value></data>
+  <data name="Message.LoadError" xml:space="preserve"><value>Unable to load BackOffice settings.</value></data>
+  <data name="Message.NotReady" xml:space="preserve"><value>BackOffice settings are not ready to save. Reopen settings and try again.</value></data>
+  <data name="Message.SaveError" xml:space="preserve"><value>Unable to save all BackOffice settings. Credentials must not contain spaces.</value></data>
 </root>

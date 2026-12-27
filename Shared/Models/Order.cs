@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Oqtane.Models;
 
@@ -26,5 +27,16 @@ namespace GIBS.Module.Shop.Models
         public string Status { get; set; }
         [StringLength(200)]
         public string PaymentReference { get; set; }
+        [Required, StringLength(30)]
+        public string PaymentState { get; set; } = OrderPaymentStates.None;
+        [StringLength(255)]
+        public string StripeSessionId { get; set; }
+        [StringLength(100)]
+        public string ShippingCarrier { get; set; }
+        [StringLength(100)]
+        public string ShippingService { get; set; }
+        public DateTime? PaidOn { get; set; }
+        [StringLength(500)]
+        public string ReviewReason { get; set; }
     }
 }

@@ -144,6 +144,12 @@
   <data name="Message.DisplayNone" xml:space="preserve">
     <value>No products are currently available.</value>
   </data>
+  <data name="Message.ConfigureShop" xml:space="preserve">
+    <value>Shop is not configured. Open Shop settings, select an available BackOffice module, and save.</value>
+  </data>
+  <data name="Message.ShopUnavailable" xml:space="preserve">
+    <value>The shop is temporarily unavailable. Please check back later.</value>
+  </data>
   <data name="Message.LoadError" xml:space="preserve">
     <value>Unable to load products.</value>
   </data>
@@ -165,4 +171,6 @@
   <data name="BackToShop.Text" xml:space="preserve"><value>Back to shop</value></data>
   <data name="Quantity.Text" xml:space="preserve"><value>Quantity</value></data>
   <data name="AddToCart.Text" xml:space="preserve"><value>Add to cart</value></data>
+  <data name="OutOfStock.Text" xml:space="preserve"><value>Out of stock</value></data>
+  <data name="Checkout.Text" xml:space="preserve"><value>Checkout</value></data>
 </root>

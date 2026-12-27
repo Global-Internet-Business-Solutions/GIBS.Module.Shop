@@ -65,6 +65,8 @@ namespace GIBS.Module.Shop.Manager
                         Description = Product.Description,
                         Price = Product.Price,
                         ImageUrl = Product.ImageUrl,
+                        WeightOunces = Product.WeightOunces,
+                        Inventory = Product.Inventory,
                         IsActive = Product.IsActive,
                         SortOrder = Product.SortOrder
                     });

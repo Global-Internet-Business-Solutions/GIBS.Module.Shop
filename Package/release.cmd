@@ -1,8 +1,7 @@
 @echo off
-set TargetFramework=%1
-set ProjectName=%2
+setlocal
+set "TargetFramework=%~1"
+set "ProjectName=%~2"
 
-del "*.nupkg"
-"..\..\oqtane.framework\oqtane.package\FixProps.exe"
-"..\..\oqtane.framework\oqtane.package\nuget.exe" pack %ProjectName%.nuspec -Properties targetframework=%TargetFramework%;projectname=%ProjectName%
-XCOPY "*.nupkg" "..\..\oqtane.framework\Oqtane.Server\Packages\" /Y
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%~dp0release.ps1" -TargetFramework "%TargetFramework%" -ProjectName "%ProjectName%"
+exit /b %errorlevel%

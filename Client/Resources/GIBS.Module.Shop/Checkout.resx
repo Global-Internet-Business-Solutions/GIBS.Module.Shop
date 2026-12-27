@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Checkout</value></data>
+  <data name="BackToCart" xml:space="preserve"><value>Back to cart</value></data>
+  <data name="EmptyCart" xml:space="preserve"><value>Your cart is empty.</value></data>
+  <data name="PaymentUnavailable" xml:space="preserve"><value>Payment could not be started and you have not been charged. Please try again later.</value></data>
+  <data name="PaymentNotConfigured" xml:space="preserve"><value>Online payment is not configured yet. Please contact the store.</value></data>
+  <data name="QuoteChanged" xml:space="preserve"><value>Prices, availability or the selected shipping rate changed. Review the updated order and shipping rates, then try again.</value></data>
+  <data name="InvalidReturn" xml:space="preserve"><value>Payment could not be started from this page. Please try again.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Payment was cancelled and you have not been charged. Your cart is unchanged.</value></data>
+  <data name="ContactSection" xml:space="preserve"><value>Contact</value></data>
+  <data name="ShippingStep" xml:space="preserve"><value>Shipping method</value></data>
+  <data name="ShippingStepHint" xml:space="preserve"><value>Enter your shipping address to see available shipping rates.</value></data>
+  <data name="PayNow" xml:space="preserve"><value>Pay securely with Stripe</value></data>
+  <data name="Redirecting" xml:space="preserve"><value>Starting secure payment...</value></data>
+  <data name="PaymentSecurity" xml:space="preserve"><value>You will be redirected to Stripe to pay. Card details are entered on Stripe and never reach this site.</value></data>
+  <data name="ShippingLine" xml:space="preserve"><value>Shipping</value></data>
+  <data name="TaxLine" xml:space="preserve"><value>Sales tax</value></data>
+  <data name="TaxAtPayment" xml:space="preserve"><value>Calculated at payment</value></data>
+  <data name="SelectRateFirst" xml:space="preserve"><value>Select a shipping rate</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Qty</value></data>
+  <data name="ChangeAddressNotice" xml:space="preserve"><value>Changing your address clears the shipping rates so they can be recalculated.</value></data>
+  <data name="RegisterHelp" xml:space="preserve"><value>You may register before continuing, or checkout as a guest. Your cart stays in this browser; entered checkout details will need to be re-entered after registration.</value></data>
+  <data name="ShippingAddress" xml:space="preserve"><value>Shipping information</value></data>
+  <data name="ShippingPrivacy" xml:space="preserve"><value>Your shipping address is sent to Shippo to calculate rates and to Stripe to process payment and tax.</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Street1" xml:space="preserve"><value>Street address</value></data>
+  <data name="Street2" xml:space="preserve"><value>Apartment, suite, etc. (optional)</value></data>
+  <data name="City" xml:space="preserve"><value>City</value></data>
+  <data name="State" xml:space="preserve"><value>State or territory</value></data>
+  <data name="SelectState" xml:space="preserve"><value>-- Select a state or territory --</value></data>
+  <data name="Zip" xml:space="preserve"><value>ZIP code</value></data>
+  <data name="Country" xml:space="preserve"><value>Country: United States</value></data>
+  <data name="GetRates" xml:space="preserve"><value>Get shipping rates</value></data>
+  <data name="LoadingRates" xml:space="preserve"><value>Getting shipping rates...</value></data>
+  <data name="OrderSummary" xml:space="preserve"><value>Order summary</value></data>
+  <data name="Each" xml:space="preserve"><value>each</value></data>
+  <data name="Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="ShippingRates" xml:space="preserve"><value>Select a shipping rate</value></data>
+  <data name="EstimatedDays" xml:space="preserve"><value>estimated {0} days</value></data>
+  <data name="EstimatedTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="TaxNotice" xml:space="preserve"><value>Inventory is not reserved until payment is confirmed.</value></data>
+  <data name="InvalidAddress" xml:space="preserve"><value>Enter a complete US shipping address and valid email.</value></data>
+  <data name="InvalidCart" xml:space="preserve"><value>Your cart is invalid or too large. Return to the cart and update it.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>One or more items are unavailable, exceed inventory, or have no shipping weight configured. Return to the cart or contact the store.</value></data>
+  <data name="NotConfigured" xml:space="preserve"><value>Shipping is not configured. Please contact the store.</value></data>
+  <data name="NoRates" xml:space="preserve"><value>No US shipping rates are available for this address and package. Please contact the store.</value></data>
+  <data name="RateLimited" xml:space="preserve"><value>Too many shipping quote requests. Please wait a minute and try again.</value></data>
+  <data name="ShippingUnavailable" xml:space="preserve"><value>Unable to retrieve shipping rates. Please try again later.</value></data>
+</root>

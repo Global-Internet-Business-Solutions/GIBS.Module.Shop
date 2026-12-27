@@ -68,7 +68,7 @@
         if (!_loaded || _invalidSelection || (_backOfficeModuleId.HasValue && !_backOffices.Any(module => module.ModuleId == _backOfficeModuleId.Value)))
         {
             AddModuleMessage(Localizer["Message.InvalidSelection"], MessageType.Warning);
-            return;
+            throw new InvalidOperationException("Invalid Shop settings selection.");
         }
         try
         {
@@ -76,14 +76,21 @@
             {
                 await ProductService.ApproveCatalogAsync(ModuleState.ModuleId, _backOfficeModuleId.Value);
             }
-            var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
-            settings = SettingService.SetSetting(settings, ShopModuleSettings.BackOfficeModuleId, _backOfficeModuleId?.ToString() ?? string.Empty);
+            var selected = _backOfficeModuleId?.ToString() ?? string.Empty;
+            var settings = new Dictionary<string, string>();
+            settings = SettingService.SetSetting(settings, ShopModuleSettings.BackOfficeModuleId, selected);
             await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
+            var saved = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+            if (!saved.TryGetValue(ShopModuleSettings.BackOfficeModuleId, out var value) || value != selected)
+            {
+                throw new InvalidOperationException("BackOffice selection could not be saved.");
+            }
         }
         catch (Exception ex)
         {
             await logger.LogError(ex, "Error Saving Shop Settings {ModuleId}", ModuleState.ModuleId);
             AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
+            throw;
         }
     }
 }

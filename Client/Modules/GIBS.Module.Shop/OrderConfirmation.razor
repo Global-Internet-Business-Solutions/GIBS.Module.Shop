@@ -1,0 +1,134 @@
+@using System.Threading
+@using GIBS.Module.Shop.Services
+@using GIBS.Module.Shop.Models
+
+@namespace GIBS.Module.Shop
+@inherits ModuleBase
+@implements IDisposable
+@inject ICheckoutService CheckoutService
+@inject IStringLocalizer<OrderConfirmation> Localizer
+
+<div class="card shadow-sm text-center mx-auto" style="max-width: 36rem">
+    <div class="card-body p-4">
+        @switch (_state)
+        {
+            case OrderPaymentStates.Paid:
+                <h2 class="h3 text-success"><i class="@Icons.CircleCheck" aria-hidden="true"></i> @Localizer["Paid.Title"]</h2>
+                <p>@Localizer["Paid.Text"]</p>
+                break;
+            case OrderPaymentStates.Failed:
+                <h2 class="h3 text-danger">@Localizer["Failed.Title"]</h2>
+                <p>@Localizer["Failed.Text"]</p>
+                break;
+            case OrderPaymentStates.Expired:
+                <h2 class="h3 text-warning">@Localizer["Expired.Title"]</h2>
+                <p>@Localizer["Expired.Text"]</p>
+                break;
+            case "NotFound":
+                <h2 class="h3">@Localizer["NotFound.Title"]</h2>
+                <p>@Localizer["NotFound.Text"]</p>
+                break;
+            case "Error":
+                <h2 class="h3">@Localizer["Error.Title"]</h2>
+                <p>@Localizer["Error.Text"]</p>
+                break;
+            case null:
+                <p role="status"><span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> @Localizer["Checking"]</p>
+                break;
+            default:
+                <h2 class="h3">@Localizer["Pending.Title"]</h2>
+                <p>@Localizer["Pending.Text"]</p>
+                break;
+        }
+        <p class="text-muted mb-3">@Localizer["OrderNumber"] <strong>@OrderNumber</strong></p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            @if (_state != OrderPaymentStates.Paid && _state != null)
+            {
+                <button type="button" class="btn btn-outline-primary" disabled="@_checking" @onclick="CheckAsync">@Localizer["CheckAgain"]</button>
+            }
+            <a class="btn btn-primary" href="@ShopUrl">@Localizer["Continue"]</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const int MaxAutoChecks = 10;
+
+    private readonly CancellationTokenSource _cancel = new();
+    private string _state;
+    private bool _checking;
+    private bool _paidReported;
+
+    [Parameter]
+    public string OrderNumber { get; set; }
+
+    [Parameter]
+    public string ShopUrl { get; set; }
+
+    [Parameter]
+    public EventCallback OnPaid { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (!firstRender)
+        {
+            return;
+        }
+        try
+        {
+            // The webhook usually lands within seconds; poll briefly while the payment is still pending.
+            for (var attempt = 0; attempt < MaxAutoChecks; attempt++)
+            {
+                await CheckAsync();
+                if (_state != OrderPaymentStates.Pending)
+                {
+                    break;
+                }
+                await Task.Delay(3000, _cancel.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task CheckAsync()
+    {
+        if (_checking)
+        {
+            return;
+        }
+        _checking = true;
+        try
+        {
+            var status = await CheckoutService.GetPaymentStatusAsync(ModuleState.ModuleId, OrderNumber);
+            _state = status.PaymentState;
+        }
+        catch (CheckoutException ex)
+        {
+            _state = ex.Code == "NotFound" ? "NotFound" : "Error";
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Checking Order Payment {ModuleId}", ModuleState.ModuleId);
+            _state = "Error";
+        }
+        finally
+        {
+            _checking = false;
+        }
+        StateHasChanged();
+        if (_state == OrderPaymentStates.Paid && !_paidReported)
+        {
+            _paidReported = true;
+            await OnPaid.InvokeAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        _cancel.Cancel();
+        _cancel.Dispose();
+    }
+}

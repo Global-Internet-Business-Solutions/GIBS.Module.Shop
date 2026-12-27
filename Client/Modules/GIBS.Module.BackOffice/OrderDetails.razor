@@ -10,6 +10,10 @@
 @if (_order != null && _items != null)
 {
     <div class="container mt-3">
+        @if (!string.IsNullOrWhiteSpace(_order.ReviewReason))
+        {
+            <div class="alert alert-danger" role="alert"><strong>@Localizer["ReviewReason"]</strong> @_order.ReviewReason</div>
+        }
         <dl class="row">
             <dt class="col-sm-3">@Localizer["OrderNumber"]</dt><dd class="col-sm-9">@_order.OrderNumber</dd>
             <dt class="col-sm-3">@Localizer["CustomerName"]</dt><dd class="col-sm-9">@_order.CustomerName</dd>
@@ -20,6 +24,9 @@
             <dt class="col-sm-3">@Localizer["Shipping"]</dt><dd class="col-sm-9">@_order.ShippingAmount.ToString("N2")</dd>
             <dt class="col-sm-3">@Localizer["Total"]</dt><dd class="col-sm-9">@_order.TotalAmount.ToString("N2")</dd>
             <dt class="col-sm-3">@Localizer["PaymentReference"]</dt><dd class="col-sm-9">@_order.PaymentReference</dd>
+            <dt class="col-sm-3">@Localizer["PaymentState"]</dt><dd class="col-sm-9">@Localizer[$"PaymentState.{_order.PaymentState}"]</dd>
+            <dt class="col-sm-3">@Localizer["PaidOn"]</dt><dd class="col-sm-9">@(_order.PaidOn?.ToString("g"))</dd>
+            <dt class="col-sm-3">@Localizer["ShippingMethod"]</dt><dd class="col-sm-9">@_order.ShippingCarrier @_order.ShippingService</dd>
         </dl>
         <p class="alert alert-warning">@Localizer["Message.ManualStatus"]</p>
         <div class="row mb-3 align-items-center">

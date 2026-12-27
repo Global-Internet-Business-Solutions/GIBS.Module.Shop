@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Checking" xml:space="preserve"><value>Checking your payment...</value></data>
+  <data name="Paid.Title" xml:space="preserve"><value>Thank you! Your payment was received</value></data>
+  <data name="Paid.Text" xml:space="preserve"><value>Your order is confirmed. Keep your order number for any questions about your order.</value></data>
+  <data name="Pending.Title" xml:space="preserve"><value>Confirming your payment</value></data>
+  <data name="Pending.Text" xml:space="preserve"><value>We have not yet received confirmation from Stripe. This usually takes a few seconds, but some payment methods take longer. You do not need to pay again; check back shortly.</value></data>
+  <data name="Failed.Title" xml:space="preserve"><value>Payment failed</value></data>
+  <data name="Failed.Text" xml:space="preserve"><value>Your payment could not be completed and you have not been charged. Please return to the shop and try again.</value></data>
+  <data name="Expired.Title" xml:space="preserve"><value>Payment session expired</value></data>
+  <data name="Expired.Text" xml:space="preserve"><value>The payment session expired before payment was completed and you have not been charged. Please return to the shop and try again.</value></data>
+  <data name="NotFound.Title" xml:space="preserve"><value>Order not found</value></data>
+  <data name="NotFound.Text" xml:space="preserve"><value>We could not find this order. Please check the link or contact the store.</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>Unable to check your payment</value></data>
+  <data name="Error.Text" xml:space="preserve"><value>We could not check your payment status right now. Please try again in a moment.</value></data>
+  <data name="OrderNumber" xml:space="preserve"><value>Order number:</value></data>
+  <data name="CheckAgain" xml:space="preserve"><value>Check again</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue shopping</value></data>
+</root>

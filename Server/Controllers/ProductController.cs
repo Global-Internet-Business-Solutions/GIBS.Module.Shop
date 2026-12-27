@@ -40,10 +40,9 @@ namespace GIBS.Module.Shop.Controllers
             {
                 return Forbid();
             }
-            catch (InvalidOperationException ex)
+            catch (CatalogNotConfiguredException)
             {
-                _logger.Log(LogLevel.Error, this, LogFunction.Read, ex, "Invalid Catalog Configuration {ModuleId}", moduleId);
-                return Conflict(new { error = "The Shop catalog is not configured." });
+                return Conflict(new { code = CatalogNotConfiguredException.ErrorCode, error = "The Shop catalog is not configured." });
             }
         }
 

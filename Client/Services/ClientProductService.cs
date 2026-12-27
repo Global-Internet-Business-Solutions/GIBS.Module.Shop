@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Oqtane.Services;
 using Oqtane.Shared;
@@ -17,7 +20,21 @@ namespace GIBS.Module.Shop.Services
 
         public async Task<List<Models.CatalogProduct>> GetCatalogAsync(int shopModuleId)
         {
-            return await GetJsonAsync<List<Models.CatalogProduct>>(CreateAuthorizationPolicyUrl($"{Apiurl}/catalog/{shopModuleId}", EntityNames.Module, shopModuleId))
+            var url = CreateAuthorizationPolicyUrl($"{Apiurl}/catalog/{shopModuleId}", EntityNames.Module, shopModuleId);
+            using var response = await GetHttpClient().GetAsync(url);
+            if (response.StatusCode == HttpStatusCode.Conflict &&
+                string.Equals(response.Content.Headers.ContentType?.MediaType, "application/json", StringComparison.OrdinalIgnoreCase))
+            {
+                using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                if (document.RootElement.ValueKind == JsonValueKind.Object &&
+                    document.RootElement.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.String &&
+                    code.GetString() == CatalogNotConfiguredException.ErrorCode)
+                {
+                    throw new CatalogNotConfiguredException();
+                }
+            }
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<List<Models.CatalogProduct>>()
                 ?? throw new InvalidOperationException("Catalog could not be loaded.");
         }
 
