@@ -24,6 +24,7 @@ else if (_products != null)
             <th>@Localizer["Name"]</th>
             <th>@Localizer["Sku"]</th>
             <th>@Localizer["Price"]</th>
+            <th>@Localizer["Inventory"]</th>
             <th>@Localizer["Active"]</th>
             <th>@Localizer["SortOrder"]</th>
         </Header>
@@ -31,7 +32,8 @@ else if (_products != null)
             <td><ActionLink Action="Edit" Parameters="@($"id={context.ProductId}")" Security="SecurityAccessLevel.Edit" ResourceKey="Edit" /></td>
             <td>@context.Name</td>
             <td>@context.Sku</td>
-            <td>@context.Price.ToString("N2")</td>
+            <td>@context.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td>
+            <td>@context.Inventory</td>
             <td>@(context.IsActive ? Localizer["Yes"] : Localizer["No"])</td>
             <td>@context.SortOrder</td>
         </Row>

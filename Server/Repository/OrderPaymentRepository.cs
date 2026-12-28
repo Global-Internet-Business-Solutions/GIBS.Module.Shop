@@ -4,6 +4,10 @@ using System.Linq;
 using GIBS.Module.Shop.Models;
 using GIBS.Module.Shop.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Oqtane.Infrastructure;
+using Oqtane.Repository;
+using Oqtane.Shared;
 
 namespace GIBS.Module.Shop.Repository
 {
@@ -33,10 +37,17 @@ namespace GIBS.Module.Shop.Repository
     public class OrderPaymentRepository : IOrderPaymentRepository
     {
         private readonly IDbContextFactory<ShopContext> _factory;
+        private readonly ISettingRepository _settings;
+        private readonly ITenantManager _tenantManager;
+        private readonly ILogger<OrderPaymentRepository> _logger;
 
-        public OrderPaymentRepository(IDbContextFactory<ShopContext> factory)
+        public OrderPaymentRepository(IDbContextFactory<ShopContext> factory, ISettingRepository settings, ITenantManager tenantManager,
+            ILogger<OrderPaymentRepository> logger)
         {
             _factory = factory;
+            _settings = settings;
+            _tenantManager = tenantManager;
+            _logger = logger;
         }
 
         public Order CreatePendingOrder(Order order, List<OrderItem> items)
@@ -86,6 +97,8 @@ namespace GIBS.Module.Shop.Repository
                 return new StripeEventOutcome { Result = StripeEventResult.Duplicate };
             }
 
+            var siteId = _tenantManager.GetAlias()?.SiteId ?? throw new InvalidOperationException("Site context is required for order notifications.");
+            var notificationEmail = _settings.GetSetting(EntityNames.Module, moduleId, ShopModuleSettings.NotificationEmail)?.SettingValue?.Trim();
             using var transaction = db.Database.BeginTransaction();
             var record = new StripeEvent { ModuleId = moduleId, EventId = eventId, EventType = eventType, ProcessedOn = DateTime.UtcNow };
             db.StripeEvents.Add(record);
@@ -105,7 +118,7 @@ namespace GIBS.Module.Shop.Repository
                 throw;
             }
 
-            var outcome = Apply(db, moduleId, eventType, session);
+            var outcome = Apply(db, moduleId, eventType, session, siteId, notificationEmail);
             record.OrderId = outcome.OrderId;
             record.Outcome = Truncate(outcome.Detail, 500);
             db.SaveChanges();
@@ -113,7 +126,7 @@ namespace GIBS.Module.Shop.Repository
             return outcome;
         }
 
-        private static StripeEventOutcome Apply(ShopContext db, int moduleId, string eventType, StripeCheckoutSession session)
+        private StripeEventOutcome Apply(ShopContext db, int moduleId, string eventType, StripeCheckoutSession session, int siteId, string notificationEmail)
         {
             var order = db.Orders.FirstOrDefault(item => item.ModuleId == moduleId && item.StripeSessionId == session.Id);
             if (order == null && !string.IsNullOrEmpty(session.ClientReferenceId))
@@ -138,7 +151,7 @@ namespace GIBS.Module.Shop.Repository
             }
             else if (session.PaymentStatus == "paid")
             {
-                detail = MarkPaid(db, moduleId, order, session);
+                detail = MarkPaid(db, moduleId, order, session, siteId, notificationEmail);
             }
             else if (eventType == "checkout.session.async_payment_failed")
             {
@@ -169,7 +182,7 @@ namespace GIBS.Module.Shop.Repository
             return "Payment " + state.ToLowerInvariant() + ".";
         }
 
-        private static string MarkPaid(ShopContext db, int moduleId, Order order, StripeCheckoutSession session)
+        private string MarkPaid(ShopContext db, int moduleId, Order order, StripeCheckoutSession session, int siteId, string notificationEmail)
         {
             // Claim the transition first: the webhook and the return page can both confirm the same payment, and only one may apply it.
             var claimed = db.Orders.Where(item => item.OrderId == order.OrderId && item.PaymentState != OrderPaymentStates.Paid)
@@ -188,7 +201,8 @@ namespace GIBS.Module.Shop.Repository
             }
 
             var shortages = new List<string>();
-            foreach (var item in db.OrderItems.AsNoTracking().Where(line => line.OrderId == order.OrderId).ToList())
+            var items = db.OrderItems.AsNoTracking().Where(line => line.OrderId == order.OrderId).OrderBy(line => line.OrderItemId).ToList();
+            foreach (var item in items)
             {
                 if (item.ProductId == null)
                 {
@@ -215,6 +229,14 @@ namespace GIBS.Module.Shop.Repository
             order.PaymentReference = Truncate(session.PaymentIntentId, 200);
             order.PaidOn = DateTime.UtcNow;
             order.ReviewReason = review.Count == 0 ? null : Truncate(string.Join(" ", review), 500);
+            db.Notifications.Add(OrderNotifications.ForBuyer(siteId, order, items));
+            if (!string.IsNullOrEmpty(notificationEmail))
+            {
+                if (OrderNotifications.IsValidEmail(notificationEmail))
+                    db.Notifications.Add(OrderNotifications.ForAdministrator(siteId, notificationEmail, order, items));
+                else
+                    _logger.LogWarning("Invalid order notification email for BackOffice module {ModuleId}", moduleId);
+            }
             return review.Count == 0 ? "Payment recorded." : "Payment recorded; review required.";
         }
 

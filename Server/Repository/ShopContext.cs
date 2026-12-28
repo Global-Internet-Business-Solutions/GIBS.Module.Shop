@@ -14,6 +14,7 @@ namespace GIBS.Module.Shop.Repository
         public virtual DbSet<Models.Order> Orders { get; set; }
         public virtual DbSet<Models.OrderItem> OrderItems { get; set; }
         public virtual DbSet<Models.StripeEvent> StripeEvents { get; set; }
+        public virtual DbSet<Oqtane.Models.Notification> Notifications { get; set; }
 
         public ShopContext(IDBContextDependencies DBContextDependencies) : base(DBContextDependencies)
         {
@@ -45,6 +46,8 @@ namespace GIBS.Module.Shop.Repository
 
             builder.Entity<Models.StripeEvent>().ToTable(ActiveDatabase.RewriteName("GIBSShop_StripeEvent"));
             builder.Entity<Models.StripeEvent>().HasIndex(x => new { x.ModuleId, x.EventId }).IsUnique();
+
+            builder.Entity<Oqtane.Models.Notification>().ToTable(ActiveDatabase.RewriteName("Notification"), table => table.ExcludeFromMigrations());
 
             builder.Entity<Models.OrderItem>().ToTable(ActiveDatabase.RewriteName("GIBSShop_OrderItem"), table =>
                 table.HasCheckConstraint(ActiveDatabase.RewriteName("CK_GIBSShop_OrderItem_Quantity"),

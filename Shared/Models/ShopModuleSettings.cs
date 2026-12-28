@@ -24,6 +24,7 @@
         public const string ShipFromCountry = "ShipFromCountry";
         public const string TaxLabel = "TaxLabel";
         public const string TaxPercentage = "TaxPercentage";
+        public const string NotificationEmail = "NotificationEmail";
         public const string ShopDefinition = "GIBS.Module.Shop, GIBS.Module.Shop.Client.Oqtane";
         public const string BackOfficeDefinition = "GIBS.Module.BackOffice, GIBS.Module.Shop.Client.Oqtane";
         public static string CatalogApproval(int shopModuleId) => $"CatalogApproval_{shopModuleId}";

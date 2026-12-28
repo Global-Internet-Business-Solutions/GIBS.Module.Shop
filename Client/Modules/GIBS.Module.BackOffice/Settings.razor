@@ -1,4 +1,5 @@
 @using System.Globalization
+@using System.ComponentModel.DataAnnotations
 @using GIBS.Module.Shop.Models
 @using GIBS.Module.Shop.Services
 @namespace GIBS.Module.BackOffice
@@ -93,6 +94,12 @@
             <div id="tax-percentage-help" class="form-text">@Localizer["Tax.PercentageHelp"]</div>
         </div>
     </div>
+    <h3 class="h5 mt-3">@Localizer["Notifications.Header"]</h3>
+    <p>@Localizer["Notifications.Help"]</p>
+    <div class="row mb-1 align-items-center">
+        <label class="col-sm-3" for="notification-email">@Localizer["Notifications.Email"]</label>
+        <div class="col-sm-9"><input id="notification-email" class="form-control" type="email" maxlength="254" @bind="_notificationEmail" @bind:event="oninput" disabled="@(!_loaded)" /></div>
+    </div>
     <h3 class="h5 mt-3">@Localizer["Credentials.Header"]</h3>
     <p>@Localizer["Credentials.Help"]</p>
     <p class="text-warning">@Localizer["Credentials.Warning"]</p>
@@ -127,6 +134,7 @@
     private bool _enableUps, _enableUsps, _enableOtherCarriers;
     private string _additionalCarriers;
     private string _taxLabel, _taxPercentage;
+    private string _notificationEmail;
     private string _stripeSecret, _stripeWebhook, _shippoToken;
     private bool _hasStripeSecret, _hasStripeWebhook, _hasShippoToken;
     private bool _clearStripeSecret, _clearStripeWebhook, _clearShippoToken;
@@ -174,6 +182,7 @@
         _additionalCarriers = SettingService.GetSetting(settings, ShopModuleSettings.AdditionalShippingCarriers, string.Empty);
         _taxLabel = SettingService.GetSetting(settings, ShopModuleSettings.TaxLabel, string.Empty);
         _taxPercentage = SettingService.GetSetting(settings, ShopModuleSettings.TaxPercentage, string.Empty);
+        _notificationEmail = SettingService.GetSetting(settings, ShopModuleSettings.NotificationEmail, string.Empty);
         var weight = SettingService.GetSetting(settings, ShopModuleSettings.BoxWeightOunces, string.Empty);
         _boxWeight = null;
         if (!string.IsNullOrEmpty(weight))
@@ -232,6 +241,12 @@
             AddModuleMessage(Localizer["Message.InvalidTax"], MessageType.Warning);
             throw new InvalidOperationException("Invalid sales tax percentage.");
         }
+        var notificationEmail = _notificationEmail?.Trim() ?? string.Empty;
+        if (notificationEmail.Length > 254 || (notificationEmail.Length > 0 && !new EmailAddressAttribute().IsValid(notificationEmail)))
+        {
+            AddModuleMessage(Localizer["Message.InvalidNotificationEmail"], MessageType.Warning);
+            throw new InvalidOperationException("Invalid notification email address.");
+        }
         try
         {
             var values = new Dictionary<string, string>
@@ -253,7 +268,8 @@
                 [ShopModuleSettings.EnableOtherCarrierRates] = _enableOtherCarriers.ToString(),
                 [ShopModuleSettings.AdditionalShippingCarriers] = _additionalCarriers?.Trim() ?? string.Empty,
                 [ShopModuleSettings.TaxLabel] = _taxLabel?.Trim() ?? string.Empty,
-                [ShopModuleSettings.TaxPercentage] = taxPercentage > 0 ? taxPercentage.ToString("0.####", CultureInfo.InvariantCulture) : string.Empty
+                [ShopModuleSettings.TaxPercentage] = taxPercentage > 0 ? taxPercentage.ToString("0.####", CultureInfo.InvariantCulture) : string.Empty,
+                [ShopModuleSettings.NotificationEmail] = notificationEmail
             };
             var settings = new Dictionary<string, string>();
             foreach (var item in values)

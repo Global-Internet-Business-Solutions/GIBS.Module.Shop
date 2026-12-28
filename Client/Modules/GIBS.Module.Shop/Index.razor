@@ -63,7 +63,7 @@ else if (_products != null)
                             @if (product != null)
                             {
                                 <a href="@ProductUrl(product.ProductId)">@product.Name</a>
-                                <span> - @product.Price.ToString("N2")</span>
+                                <span> - @product.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</span>
                             }
                             else
                             {
@@ -107,7 +107,7 @@ else if (_products != null)
                     {
                         <p>@product.ShortDescription</p>
                     }
-                    <p class="fw-bold">@product.Price.ToString("N2")</p>
+                    <p class="fw-bold">@product.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</p>
                     @QuantityControls(product)
                 </div>
             </div>
@@ -132,7 +132,7 @@ else if (_products != null)
                         {
                             <p class="card-text">@context.ShortDescription</p>
                         }
-                        <p class="card-text fw-bold">@context.Price.ToString("N2")</p>
+                        <p class="card-text fw-bold">@context.Price.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</p>
                         @QuantityControls(context)
                     </div>
                 </div>

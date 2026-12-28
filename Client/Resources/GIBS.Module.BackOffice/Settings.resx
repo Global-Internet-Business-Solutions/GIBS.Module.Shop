@@ -28,6 +28,10 @@
   <data name="Carriers.Other" xml:space="preserve"><value>Enable all other carriers</value></data>
   <data name="Carriers.Additional" xml:space="preserve"><value>Additional carriers</value></data>
   <data name="Carriers.AdditionalHelp" xml:space="preserve"><value>When all other carriers are disabled, enter additional Shippo provider names separated by commas (for example, FedEx, DHL Express). UPS and USPS are controlled by their own checkboxes.</value></data>
+  <data name="Notifications.Header" xml:space="preserve"><value>Order notifications</value></data>
+  <data name="Notifications.Help" xml:space="preserve"><value>Paid orders are emailed to the buyer and to this address. Leave it blank to disable administrator emails. Oqtane SMTP and the Notification Job must be configured.</value></data>
+  <data name="Notifications.Email" xml:space="preserve"><value>Administrator notification email</value></data>
+  <data name="Message.InvalidNotificationEmail" xml:space="preserve"><value>Enter a valid administrator email address, or leave it blank.</value></data>
   <data name="Credentials.Header" xml:space="preserve"><value>Payment and shipping credentials</value></data>
   <data name="Credentials.Help" xml:space="preserve"><value>Leave a field blank to keep its current value. Saved values are not displayed.</value></data>
   <data name="Credentials.Warning" xml:space="preserve"><value>Credentials are stored unencrypted in private Oqtane settings and can be accessed by BackOffice editors.</value></data>

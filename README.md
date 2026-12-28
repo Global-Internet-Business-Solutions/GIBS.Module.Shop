@@ -141,6 +141,8 @@ Sales tax is calculated by this module, not by Stripe Tax. In the BackOffice set
   - the **order confirmation page**, which asks Stripe about a still-pending order while it polls. This confirms payment even if the webhook is delayed or cannot reach the site, such as on a development machine without the Stripe CLI forwarding.
 - Each event is recorded once and the paid transition is claimed atomically, so retries, duplicates and the two paths racing each other apply the payment (and decrement inventory) only once.
 - An order becomes paid only when Stripe reports the session as paid. The server compares Stripe's subtotal (items plus the tax line), shipping and total with the order and flags any difference for review. Inventory is decremented at that moment.
+- The paid transition queues an order confirmation to the buyer and, if configured, an order notification to the BackOffice notification email. Both include order details; administrator messages include any review reason. Duplicate confirmations do not enqueue another email.
+- Email uses Oqtane's notification queue and site SMTP settings. Configure SMTP and enable the Oqtane Notification Job for delivery; delivery can be delayed and failed sends remain queued for retry. Existing paid orders are not emailed retroactively.
 - The module calls the Stripe REST API directly and pins an API version, so no Stripe SDK is packaged.
 
 ### Inventory and orders needing review
@@ -199,6 +201,7 @@ In the BackOffice open **Products** to list products (name, SKU, price, active f
 | Shipping box | Fixed box: dimensions in inches and empty weight in ounces. |
 | Tax label and percentage | Flat sales tax added to the item subtotal; see [Sales tax](#sales-tax). |
 | Carrier controls | UPS, USPS and all other carriers are enabled by default. |
+| Administrator notification email | Optional recipient for paid-order notifications; blank disables administrator emails, not buyer confirmations. |
 | Stripe secret key | Private setting. |
 | Stripe webhook signing secret | Private setting. |
 | Shippo API token | Private setting. |

@@ -19,10 +19,10 @@
             <dt class="col-sm-3">@Localizer["CustomerName"]</dt><dd class="col-sm-9">@_order.CustomerName</dd>
             <dt class="col-sm-3">@Localizer["CustomerEmail"]</dt><dd class="col-sm-9">@_order.CustomerEmail</dd>
             <dt class="col-sm-3">@Localizer["ShippingAddress"]</dt><dd class="col-sm-9" style="white-space: pre-wrap">@_order.ShippingAddress</dd>
-            <dt class="col-sm-3">@Localizer["SubTotal"]</dt><dd class="col-sm-9">@_order.SubTotal.ToString("N2")</dd>
-            <dt class="col-sm-3">@Localizer["Tax"]</dt><dd class="col-sm-9">@_order.TaxAmount.ToString("N2")</dd>
-            <dt class="col-sm-3">@Localizer["Shipping"]</dt><dd class="col-sm-9">@_order.ShippingAmount.ToString("N2")</dd>
-            <dt class="col-sm-3">@Localizer["Total"]</dt><dd class="col-sm-9">@_order.TotalAmount.ToString("N2")</dd>
+            <dt class="col-sm-3">@Localizer["SubTotal"]</dt><dd class="col-sm-9">@_order.SubTotal.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
+            <dt class="col-sm-3">@Localizer["Tax"]</dt><dd class="col-sm-9">@_order.TaxAmount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
+            <dt class="col-sm-3">@Localizer["Shipping"]</dt><dd class="col-sm-9">@_order.ShippingAmount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
+            <dt class="col-sm-3">@Localizer["Total"]</dt><dd class="col-sm-9">@_order.TotalAmount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
             <dt class="col-sm-3">@Localizer["PaymentReference"]</dt><dd class="col-sm-9">@_order.PaymentReference</dd>
             <dt class="col-sm-3">@Localizer["PaymentState"]</dt><dd class="col-sm-9">@Localizer[$"PaymentState.{_order.PaymentState}"]</dd>
             <dt class="col-sm-3">@Localizer["PaidOn"]</dt><dd class="col-sm-9">@(_order.PaidOn?.ToString("g"))</dd>
@@ -54,7 +54,7 @@
         {
             <Pager Items="@_items">
                 <Header><th>@Localizer["ProductName"]</th><th>@Localizer["UnitPrice"]</th><th>@Localizer["Quantity"]</th><th>@Localizer["LineTotal"]</th></Header>
-                <Row><td>@context.ProductName</td><td>@context.UnitPrice.ToString("N2")</td><td>@context.Quantity</td><td>@context.LineTotal.ToString("N2")</td></Row>
+                <Row><td>@context.ProductName</td><td>@context.UnitPrice.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td><td>@context.Quantity</td><td>@context.LineTotal.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td></Row>
             </Pager>
         }
     </div>

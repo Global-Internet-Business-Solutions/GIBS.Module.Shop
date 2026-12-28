@@ -30,7 +30,7 @@ else if (_orders != null)
             <td><ActionLink Action="OrderDetails" Parameters="@($"id={context.OrderId}")" Security="SecurityAccessLevel.Edit" ResourceKey="Details" /></td>
             <td>@context.OrderNumber</td>
             <td>@context.CustomerEmail</td>
-            <td>@context.TotalAmount.ToString("N2")</td>
+            <td>@context.TotalAmount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</td>
             <td>@Localizer[$"Status.{context.Status}"]</td>
             <td>
                 @Localizer[$"PaymentState.{context.PaymentState}"]

@@ -142,7 +142,7 @@ if (_error != null)
                                         <small class="@(selected ? "" : "text-muted")">@Localizer["EstimatedDays", rate.EstimatedDays.Value]</small>
                                     }
                                 </span>
-                                <span class="fw-semibold">@rate.Amount.ToString("N2")</span>
+                                <span class="fw-semibold">@rate.Amount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</span>
                             </label>
                         }
                     </div>
@@ -165,27 +165,27 @@ if (_error != null)
                             <li @key="line.ProductId" class="d-flex justify-content-between gap-3 py-2 border-bottom">
                                 <span>
                                     <span class="d-block">@line.Name</span>
-                                    <small class="text-muted">@Localizer["Quantity"] @line.Quantity &times; @line.UnitPrice.ToString("N2") @Localizer["Each"]</small>
+                                    <small class="text-muted">@Localizer["Quantity"] @line.Quantity &times; @line.UnitPrice.ToString("C2", CultureInfo.GetCultureInfo("en-US")) @Localizer["Each"]</small>
                                 </span>
-                                <span class="text-nowrap">@line.LineTotal.ToString("N2")</span>
+                                <span class="text-nowrap">@line.LineTotal.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</span>
                             </li>
                         }
                     </ul>
                     <dl class="row mb-0">
                         <dt class="col-7 fw-normal">@Localizer["Subtotal"]</dt>
-                        <dd class="col-5 text-end">@_quote.Subtotal.ToString("N2")</dd>
+                        <dd class="col-5 text-end">@_quote.Subtotal.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
                         <dt class="col-7 fw-normal">@Localizer["ShippingLine"]</dt>
-                        <dd class="col-5 text-end">@(SelectedRate != null ? SelectedRate.Amount.ToString("N2") : "-")</dd>
+                        <dd class="col-5 text-end">@(SelectedRate != null ? SelectedRate.Amount.ToString("C2", CultureInfo.GetCultureInfo("en-US")) : "-")</dd>
                         @if (_quote.TaxAmount > 0)
                         {
                             <dt class="col-7 fw-normal">@_quote.TaxLabel (@_quote.TaxPercentage.ToString("0.####", CultureInfo.InvariantCulture)%)</dt>
-                            <dd class="col-5 text-end">@_quote.TaxAmount.ToString("N2")</dd>
+                            <dd class="col-5 text-end">@_quote.TaxAmount.ToString("C2", CultureInfo.GetCultureInfo("en-US"))</dd>
                         }
                     </dl>
                     <hr />
                     <div class="d-flex justify-content-between fw-bold fs-5">
                         <span>@Localizer["EstimatedTotal"]</span>
-                        <span>@((_quote.Subtotal + _quote.TaxAmount + (SelectedRate?.Amount ?? 0m)).ToString("N2"))</span>
+                        <span>@((_quote.Subtotal + _quote.TaxAmount + (SelectedRate?.Amount ?? 0m)).ToString("C2", CultureInfo.GetCultureInfo("en-US")))</span>
                     </div>
                 }
                 else
